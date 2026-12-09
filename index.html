@@ -1,944 +1,442 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Stick Arena</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yılbaşı 2027 | Yeni Bir Başlangıç</title>
 <style>
-*{box-sizing:border-box;touch-action:manipulation}
-body{margin:0;background:#101827;color:white;font-family:Arial;overflow-x:hidden}
-button{border:0;border-radius:12px;padding:12px 17px;background:#477cff;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.4}
-header{padding:12px 18px;background:#202d43;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;color:#80aaff;font-size:23px}
-main{max-width:1000px;margin:auto;padding:15px}
-.panel{background:#202d43;border-radius:15px;padding:18px;margin-bottom:15px}
-.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-.hidden{display:none!important}
-.items{display:flex;flex-wrap:wrap;gap:12px}
-.item{background:#111827;padding:15px;border-radius:12px;flex:1;min-width:140px}
-.muted{color:#b7c7df}
-#gameScreen{position:fixed;inset:0;background:#101827;z-index:10;display:flex;flex-direction:column}
-#gameTop{padding:8px 12px;background:#202d43;display:flex;justify-content:space-between;align-items:center;gap:8px}
-#game{width:100%;flex:1;min-height:0;display:block;background:#34385c}
-#gameBottom{height:145px;background:#172238;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;gap:8px}
-.controlGroup{display:flex;align-items:center;justify-content:space-around;gap:8px;flex:1;min-width:0}
-.controlLabel{font-size:11px;font-weight:bold;text-align:center;color:#dce6ff}
-#controls2{border-left:1px solid #ffffff30;padding-left:8px}
-#joystick2,#joystick{width:115px;height:115px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff55;position:relative;touch-action:none;flex-shrink:0}
-#stick2,#stick{position:absolute;width:49px;height:49px;border-radius:50%;left:30px;top:30px;box-shadow:0 3px 12px #0008}
-#stick2{background:#ffb0b9}
-#stick{background:#8db5ff}
-.actions{display:flex;gap:9px;align-items:center}
-.action{width:72px;height:72px;border-radius:50%;font-size:12px;border:3px solid #ffffff55;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px}
-#hitBtn{background:#e34c5c}
-#ultiBtn{background:#a65cff}
-#jumpBtn{background:#25a878}
-#message{color:#ffdb75;font-weight:bold;font-size:14px;text-align:center;min-height:22px}
-.hud{display:flex;gap:10px;align-items:center;flex:1;justify-content:space-around}
-.bar{height:12px;background:#3c4556;border-radius:20px;overflow:hidden;width:min(24vw,180px)}
-.fill{height:100%;width:100%;background:#50dc79;transition:width .12s}
-#ultiFill{height:8px;background:#a65cff;width:0%;border-radius:10px}
-#resultScreen{position:fixed;inset:0;z-index:30;background:#080d20dd;display:flex;align-items:center;justify-content:center;padding:20px}
-.resultCard{width:min(430px,95vw);padding:30px 20px;text-align:center;background:linear-gradient(145deg,#29395d,#171e35);border:2px solid #829bff;border-radius:24px;box-shadow:0 0 50px #7c70ff66;animation:resultPop .55s cubic-bezier(.2,1.5,.5,1)}
-.resultTitle{font-size:38px;margin:8px 0 12px;animation:titlePulse 1.2s infinite alternate}
-.resultButtons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.resultButtons button{min-width:130px}
-@keyframes resultPop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes titlePulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-@media(max-width:600px){
- header h1{font-size:19px}
- main{padding:9px}
- #gameTop{padding:7px}
- #joystick,#joystick2{width:60px;height:60px}
- #stick,#stick2{width:30px;height:30px;left:12px;top:12px}
- .action{width:40px;height:40px;font-size:8px}
- .actions{gap:2px}
- .controlGroup{gap:4px}
- #gameBottom{height:116px;padding:4px}
- .controlLabel{font-size:9px}
- #message{font-size:11px}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=Playfair+Display:wght@700;900&display=swap');
+
+:root {
+  --gold:#ffd878;
+  --red:#ff5267;
+  --green:#76e6ac;
+  --white:#fffaf1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ color:var(--white);
+ font-family:'DM Sans',sans-serif;
+ background:#071c20;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;inset:0;z-index:-2;
+ background:
+ radial-gradient(ellipse at 15% 15%,#174b43 0,transparent 45%),
+ radial-gradient(ellipse at 85% 35%,#352044 0,transparent 48%),
+ linear-gradient(145deg,#061c22,#102b2b 55%,#160e27);
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:10}
+.snowflake{
+ position:absolute;top:-20px;color:white;
+ opacity:.8;animation:fall linear infinite;
+ text-shadow:0 0 8px white;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) translateX(60px) rotate(360deg)}
+}
+header{
+ position:absolute;top:0;left:0;width:100%;
+ padding:25px 7%;display:flex;justify-content:space-between;
+ align-items:center;z-index:5;
+}
+.logo{font-weight:900;letter-spacing:2px;color:var(--gold)}
+nav{display:flex;gap:25px}
+nav a{color:#eee;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--gold)}
+.sound{
+ border:1px solid #ffffff55;background:#ffffff10;
+ color:white;padding:10px 15px;border-radius:30px;
+ cursor:pointer;
+}
+.hero{
+ min-height:100vh;display:flex;align-items:center;
+ justify-content:center;text-align:center;padding:120px 20px 70px;
+ position:relative;
+}
+.hero-content{max-width:850px;z-index:2}
+.eyebrow{
+ color:var(--green);letter-spacing:5px;font-size:12px;
+ font-weight:700;text-transform:uppercase;
+}
+h1{
+ font-family:'Playfair Display',serif;
+ font-size:clamp(65px,12vw,135px);
+ line-height:.95;margin:25px 0;
+ letter-spacing:-5px;
+ background:linear-gradient(120deg,#fff,#ffd878,#fff3c9);
+ -webkit-background-clip:text;color:transparent;
+ filter:drop-shadow(0 5px 25px #ffda7430);
+}
+.hero p{color:#d5e2dd;font-size:17px;line-height:1.8}
+.gold{color:var(--gold)}
+.primary{
+ display:inline-block;margin-top:25px;
+ padding:15px 30px;border-radius:40px;
+ background:linear-gradient(110deg,#f6ca69,#f59b4b);
+ color:#291a13;text-decoration:none;font-weight:900;
+ border:0;cursor:pointer;transition:.25s;
+}
+.primary:hover{transform:translateY(-4px);box-shadow:0 10px 30px #ffc55b50}
+.tree{
+ position:absolute;right:5%;bottom:0;
+ font-size:clamp(120px,23vw,260px);
+ opacity:.9;filter:drop-shadow(0 0 30px #5aff9d30);
+ animation:sway 4s ease-in-out infinite alternate;
+}
+.tree.left{right:auto;left:4%;font-size:clamp(80px,15vw,170px);opacity:.4}
+@keyframes sway{to{transform:rotate(3deg)}}
+.star{
+ position:absolute;color:var(--gold);font-size:22px;
+ animation:twinkle 2s infinite alternate;
+}
+@keyframes twinkle{to{opacity:.2;transform:scale(.7)}}
+.section{
+ padding:100px 7%;text-align:center;
+ position:relative;
+}
+.section-title{
+ font-family:'Playfair Display',serif;
+ font-size:clamp(35px,6vw,60px);margin:0 0 15px;
+}
+.subtitle{color:#aebfba;margin-bottom:45px}
+.countdown{
+ display:flex;justify-content:center;gap:15px;flex-wrap:wrap;
+}
+.timebox{
+ width:125px;padding:25px 10px;
+ border:1px solid #ffffff24;
+ border-radius:20px;background:#ffffff0b;
+ backdrop-filter:blur(12px);
+}
+.timebox strong{
+ display:block;font-size:45px;color:var(--gold);
+ font-weight:900;
+}
+.timebox span{font-size:11px;letter-spacing:2px;color:#b9ccc4}
+.gift-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:20px;max-width:900px;margin:auto;
+}
+.gift{
+ min-height:190px;padding:25px;
+ background:linear-gradient(145deg,#ffffff13,#ffffff05);
+ border:1px solid #ffffff20;border-radius:22px;
+ cursor:pointer;transition:.3s;
+}
+.gift:hover{transform:translateY(-8px);border-color:var(--gold)}
+.gift-icon{font-size:65px;display:block;margin-bottom:15px}
+.gift h3{margin:0;color:var(--gold)}
+.gift p{color:#aebfba;font-size:13px}
+.wish-card{
+ max-width:700px;margin:auto;padding:45px 25px;
+ background:linear-gradient(135deg,#ffffff12,#ffffff05);
+ border:1px solid #ffffff22;border-radius:25px;
+}
+#wishText{
+ font-family:'Playfair Display',serif;
+ font-size:clamp(22px,4vw,35px);line-height:1.5;
+ min-height:100px;
+}
+button.secondary{
+ padding:13px 23px;border-radius:30px;
+ color:white;background:#ffffff12;
+ border:1px solid #ffffff44;cursor:pointer;
+}
+button.secondary:hover{background:#ffffff25}
+.tree-stage{
+ font-size:145px;cursor:pointer;display:inline-block;
+ filter:drop-shadow(0 0 30px #47ff9b35);
+ transition:.3s;
+}
+.tree-stage:hover{transform:scale(1.08)}
+.lights{letter-spacing:12px;font-size:24px;color:var(--gold)}
+footer{
+ text-align:center;padding:45px 20px;
+ border-top:1px solid #ffffff18;color:#9baea7;font-size:13px;
+}
+#modal{
+ position:fixed;inset:0;background:#000b;
+ z-index:30;display:none;align-items:center;
+ justify-content:center;padding:20px;
+}
+.modal-box{
+ background:#12352f;border:1px solid #ffffff40;
+ border-radius:25px;padding:40px;text-align:center;
+ max-width:450px;width:100%;
+}
+.modal-box .big{font-size:65px}
+#modalText{font-size:19px;line-height:1.7}
+#fireworks{
+ position:fixed;inset:0;pointer-events:none;z-index:20;
+}
+@media(max-width:650px){
+ header{padding:18px 5%}
+ nav{display:none}
+ .tree{right:0;opacity:.45}
+ .tree.left{left:0;opacity:.2}
+ .gift-grid{grid-template-columns:1fr}
+ .timebox{width:calc(50% - 10px)}
+ .section{padding:75px 6%}
+ h1{letter-spacing:-3px}
 }
 </style>
 </head>
 <body>
+<div id="snow"></div>
+<canvas id="fireworks"></canvas>
 
 <header>
-<h1>⚔ STICK ARENA</h1>
-<div>🪙 <span id="coins">100</span></div>
+ <div class="logo">✦ NY 2027</div>
+ <nav>
+  <a href="#countdown">GERİ SAYIM</a>
+  <a href="#gifts">HEDİYELER</a>
+  <a href="#wishes">DİLEKLER</a>
+ </nav>
+ <button class="sound" id="soundBtn" onclick="toggleSound()">♫ Sesi aç</button>
 </header>
 
 <main>
-<div class="tabs">
-<button onclick="showTab('menu')">Ana Menü</button>
-<button onclick="showTab('shop')">Mağaza</button>
-<button onclick="showTab('wardrobe')">Karakterim</button>
-</div>
-
-<section id="menu" class="panel">
-<h2>Dövüşe hazır mısın?</h2>
-<p class="muted">Botu yen, jeton kazan, yeni ninja görünümleri aç ve özel ultini kullan!</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
-<button onclick="startGame('bot')">🤖 TEK KİŞİLİK</button>
-<button onclick="startGame('two')">⚔️ İKİ KİŞİLİK</button>
-</div>
-<div id="p2Picker" style="margin:12px 0">
-<label for="p2Outfit"><b>Oyuncu 2 karakteri:</b></label>
-<select id="p2Outfit" style="padding:10px;border-radius:9px;margin-left:8px;background:#111827;color:white;border:1px solid #7185ad"></select>
-</div>
-<p class="muted">Klavye: P1 A/D + Space/J/F · P2 ←/→ + ↑/1/3</p>
-<p>🏆 Galibiyet: <span id="wins">0</span></p>
+<section class="hero">
+ <div class="star" style="top:20%;left:20%">✦</div>
+ <div class="star" style="top:35%;right:20%">✧</div>
+ <div class="star" style="top:70%;left:30%">✦</div>
+ <div class="tree left">🎄</div>
+ <div class="tree">🎄</div>
+ <div class="hero-content">
+  <div class="eyebrow">✦ 365 yeni ihtimal ✦</div>
+  <h1>HELLO<br>2027</h1>
+  <p>Bir yıl daha bitiyor.<br>
+  Yeni hayaller, yeni maceralar ve yepyeni başlangıçlar bizi bekliyor.</p>
+  <a class="primary" href="#countdown">YENİ YILA YOLCULUK ↓</a>
+ </div>
 </section>
 
-<section id="shop" class="panel hidden">
-<h2>🛒 Kıyafet Mağazası</h2>
-<div class="items" id="shopItems"></div>
+<section class="section" id="countdown">
+ <div class="eyebrow">BÜYÜK GECE YAKLAŞIYOR</div>
+ <h2 class="section-title">Zamanı geri sar! ⏳</h2>
+ <p class="subtitle">2027'ye kalan süre</p>
+ <div class="countdown">
+  <div class="timebox"><strong id="days">00</strong><span>GÜN</span></div>
+  <div class="timebox"><strong id="hours">00</strong><span>SAAT</span></div>
+  <div class="timebox"><strong id="minutes">00</strong><span>DAKİKA</span></div>
+  <div class="timebox"><strong id="seconds">00</strong><span>SANİYE</span></div>
+ </div>
 </section>
 
-<section id="wardrobe" class="panel hidden">
-<h2>👕 Karakterim</h2>
-<div class="items" id="wardrobeItems"></div>
+<section class="section" id="gifts">
+ <div class="eyebrow">SANA ÖZEL</div>
+ <h2 class="section-title">Sürpriz kutular 🎁</h2>
+ <p class="subtitle">Bir kutu seç. İçinde ne olduğunu keşfet!</p>
+ <div class="gift-grid">
+  <div class="gift" onclick="openGift(0)">
+   <span class="gift-icon">🎁</span>
+   <h3>Birinci hediye</h3><p>Acaba içinde ne var?</p>
+  </div>
+  <div class="gift" onclick="openGift(1)">
+   <span class="gift-icon">🎀</span>
+   <h3>İkinci hediye</h3><p>Bu biraz gizemli...</p>
+  </div>
+  <div class="gift" onclick="openGift(2)">
+   <span class="gift-icon">✨</span>
+   <h3>Üçüncü hediye</h3><p>Belki de en güzeli!</p>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="tree">
+ <div class="eyebrow">YILBAŞI GELENEĞİ</div>
+ <h2 class="section-title">Ağacı süsle! 🎄</h2>
+ <p class="subtitle">Ağaca tıkla, ışıklarını değiştir.</p>
+ <div class="tree-stage" id="treeEmoji" onclick="decorate()">🎄</div>
+ <div class="lights" id="lights">● ● ● ● ●</div>
+ <p id="treeMessage" style="color:#b9ccc4">Ağacın henüz süslenmedi!</p>
+</section>
+
+<section class="section" id="wishes">
+ <div class="eyebrow">YENİ YIL MESAJI</div>
+ <h2 class="section-title">Bir dilek tut! ⭐</h2>
+ <p class="subtitle">2027 için sana özel bir mesaj.</p>
+ <div class="wish-card">
+  <div id="wishText">Yeni yılın sana mutluluk, başarı ve unutulmaz anılar getirmesini dilerim. ✨</div>
+  <button class="primary" onclick="newWish()">YENİ DİLEK BUL ✨</button>
+ </div>
+</section>
+
+<section class="section">
+ <div class="eyebrow">SON BİR SÜRPRİZ</div>
+ <h2 class="section-title">2027'ye hazır mısın?</h2>
+ <p class="subtitle">Yeni yılın gelişini kutlamak için aşağıya tıkla!</p>
+ <button class="primary" onclick="celebrate()" style="font-size:17px">🎆 YENİ YILI KUTLA 🎆</button>
+ <p id="celebrateText" style="font-size:25px;color:var(--gold);margin-top:30px"></p>
 </section>
 </main>
 
-<section id="gameScreen" class="hidden">
-<div id="gameTop">
-<button onclick="leaveGame()">✕ Çık</button>
-<div class="hud">
-<div>
-<b id="name1">OYUNCU 1</b> <span id="hp1">250</span>
-<div class="bar"><div class="fill" id="bar1"></div></div>
-</div>
-<div>
-<b id="name2">BOT</b> <span id="hp2">250</span>
-<div class="bar"><div class="fill" id="bar2" style="background:#ff596b"></div></div>
-</div>
-</div>
-<div style="min-width:65px;text-align:center">
-<div style="font-size:11px">ULTİ</div>
-<div class="bar"><div id="ultiFill"></div></div>
-<div id="ultiFill2" style="height:5px;background:#ff9eae;width:0%;border-radius:10px;margin-top:3px"></div>
-</div>
-</div>
+<footer>
+ <div style="font-size:30px">❄️ 🎄 ✨</div>
+ <p>YENİ BİR YIL. YENİ HAYALLER. YENİ BAŞLANGIÇLAR.</p>
+ <p>© 2027 • Mutlu yıllar!</p>
+</footer>
 
-<canvas id="game" width="1000" height="600"></canvas>
-<div id="message"></div>
-
-<div id="gameBottom">
- <div class="controlGroup" id="controls1">
-  <div><div class="controlLabel">OYUNCU 1</div><div id="joystick"><div id="stick"></div></div></div>
-  <div class="actions">
-   <button class="action" id="jumpBtn">⬆️<br>ZIPLA</button>
-   <button class="action" id="hitBtn">👊<br>VURUŞ</button>
-   <button class="action" id="ultiBtn">⚡<br>ULTİ</button>
-  </div>
- </div>
- <div class="controlGroup hidden" id="controls2">
-  <div class="actions">
-   <button class="action" id="jumpBtn2" style="background:#25a878">⬆️<br>ZIPLA</button>
-   <button class="action" id="hitBtn2" style="background:#e34c5c">👊<br>VURUŞ</button>
-   <button class="action" id="ultiBtn2" style="background:#a65cff">⚡<br>ULTİ</button>
-  </div>
-  <div><div class="controlLabel">OYUNCU 2</div><div id="joystick2"><div id="stick2"></div></div></div>
+<div id="modal" onclick="if(event.target===this)closeGift()">
+ <div class="modal-box">
+  <div class="big" id="modalIcon">🎁</div>
+  <h2 id="modalTitle" style="color:#ffd878">Sürpriz!</h2>
+  <p id="modalText"></p>
+  <button class="primary" onclick="closeGift()">HARİKA! ✨</button>
  </div>
 </div>
-</section>
-
-<section id="resultScreen" class="hidden">
-<div class="resultCard">
-<div id="resultEmoji" style="font-size:55px">🏆</div>
-<div class="resultTitle" id="resultTitle">ZAFER!</div>
-<p id="resultText">Harika dövüştün!</p>
-<div class="resultButtons">
-<button onclick="startGame()">🔄 TEKRAR OYNA</button>
-<button onclick="leaveGame()">🏠 ANA MENÜ</button>
-</div>
-</div>
-</section>
 
 <script>
-const MAX_HP=250;
-
-const outfits=[
-{id:"black",name:"Klasik",color:"#252a35",price:0,ultimate:"Güç Patlaması",desc:"Çok yüksek hasar"},
-{id:"blue",name:"Mavi Ninja",color:"#2788ff",price:60,ultimate:"Buz Darbesi",desc:"Botu yavaşlatır"},
-{id:"red",name:"Alev",color:"#ff5151",price:90,ultimate:"Alev Dalgası",desc:"Geniş alan saldırısı"},
-{id:"gold",name:"Altın Savaşçı",color:"#f4bd35",price:150,ultimate:"Altın Kalkan",desc:"Hasarı azaltır"},
-{id:"green",name:"Neon",color:"#55e58a",price:120,ultimate:"Hız Fırtınası",desc:"Çoklu saldırı"}
-];
-
-let data;
-try{
- data=JSON.parse(localStorage.getItem("stickArena"));
-}catch(e){data=null}
-
-if(!data)data={coins:100,wins:0,owned:["black"],equipped:"black"};
-if(!data.owned)data.owned=["black"];
-if(!data.owned.includes("black"))data.owned.push("black");
-if(!outfits.some(o=>o.id===data.equipped))data.equipped="black";
-
-function save(){
- localStorage.setItem("stickArena",JSON.stringify(data));
- refresh();
+// KAR YAĞIŞI
+const snow=document.getElementById('snow');
+for(let i=0;i<90;i++){
+ const flake=document.createElement('span');
+ flake.className='snowflake';
+ flake.textContent=['❄','❅','·','✧'][Math.floor(Math.random()*4)];
+ flake.style.left=Math.random()*100+'%';
+ flake.style.fontSize=(Math.random()*15+7)+'px';
+ flake.style.animationDuration=(Math.random()*9+6)+'s';
+ flake.style.animationDelay=(-Math.random()*15)+'s';
+ snow.appendChild(flake);
 }
 
-function refresh(){
- document.getElementById("coins").textContent=data.coins;
- document.getElementById("wins").textContent=data.wins;
-
- document.getElementById("shopItems").innerHTML=outfits.map(o=>`
- <div class="item">
- <h3 style="color:${o.color}">${o.name}</h3>
- <p>${o.ultimate}</p>
- <p class="muted">${o.desc}</p>
- <p>${o.price} jeton</p>
- <button ${data.owned.includes(o.id)?"disabled":""} onclick="buy('${o.id}')">
- ${data.owned.includes(o.id)?"Alındı":"Satın al"}
- </button>
- </div>`).join("");
-
- document.getElementById("wardrobeItems").innerHTML=data.owned.map(id=>{
- let o=outfits.find(x=>x.id===id);
- return `<div class="item">
- <h3 style="color:${o.color}">${o.name}</h3>
- <p>Ulti: ${o.ultimate}</p>
- <button onclick="equip('${id}')" ${data.equipped===id?"disabled":""}>
- ${data.equipped===id?"Kullanılıyor":"Giy"}
- </button>
- </div>`;
- }).join("");
-}
-
-function buy(id){
- let o=outfits.find(x=>x.id===id);
- if(!o||data.owned.includes(id))return;
- if(data.coins<o.price){alert("Yeterli jetonun yok!");return}
- data.coins-=o.price;
- data.owned.push(id);
- save();
-}
-
-function equip(id){
- if(data.owned.includes(id)){data.equipped=id;save()}
-}
-
-function showTab(name){
- stopGame();
- document.getElementById("gameScreen").classList.add("hidden");
- document.getElementById("resultScreen").classList.add("hidden");
- ["menu","shop","wardrobe"].forEach(x=>
- document.getElementById(x).classList.toggle("hidden",x!==name));
-}
-
-refresh();
-document.getElementById("p2Outfit").innerHTML=outfits.map(o=>`<option value="${o.id}">${o.name} — ${o.ultimate}</option>`).join("");
-document.getElementById("p2Outfit").value="blue";
-document.getElementById("p2Picker").classList.remove("hidden");
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-let player,bot,player2=null,running=false,raf=0,last=0,gameMode="bot";
-let keys={},joystickX=0,joystickX2=0,attackQueue=false,ultiQueue=false,attackQueue2=false,ultiQueue2=false;
-let roundOver=false,ultiCharge=0,ultiCharge2=0;
-let particles=[],effects=[],screenFlash=0;
-let audioCtx=null;
-let botCooldown=0;
-let matchResult=null;
-
-function initAudio(){
- if(!audioCtx){
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(AC)audioCtx=new AC();
+// GERİ SAYIM
+function countdown(){
+ const target=new Date('2027-01-01T00:00:00+03:00').getTime();
+ const diff=target-Date.now();
+ if(diff<=0){
+  ['days','hours','minutes','seconds'].forEach(x=>document.getElementById(x).textContent='00');
+  document.querySelector('.subtitle').textContent='MUTLU YILLAR! 🎉';
+  return;
  }
- if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+ const values={
+  days:Math.floor(diff/86400000),
+  hours:Math.floor(diff/3600000)%24,
+  minutes:Math.floor(diff/60000)%60,
+  seconds:Math.floor(diff/1000)%60
+ };
+ for(const [id,value] of Object.entries(values)){
+  document.getElementById(id).textContent=String(value).padStart(2,'0');
+ }
+}
+countdown();
+setInterval(countdown,1000);
+
+// HEDİYELER
+const gifts=[
+ {icon:'🏆',title:'Başarı!',text:'Bu yıl hayallerinin peşinden gitmekten vazgeçme. Başarabileceğin çok şey var!'},
+ {icon:'💎',title:'Değerli bir hatırlatma',text:'Senin için en değerli şeylerden biri, güzel anılar biriktirmek. Kendine iyi bak!'},
+ {icon:'🚀',title:'Yeni maceralar!',text:'2027 yeni keşifler, yeni projeler ve yepyeni fırsatlarla dolu olsun!'}
+];
+function openGift(n){
+ document.getElementById('modalIcon').textContent=gifts[n].icon;
+ document.getElementById('modalTitle').textContent=gifts[n].title;
+ document.getElementById('modalText').textContent=gifts[n].text;
+ document.getElementById('modal').style.display='flex';
+}
+function closeGift(){document.getElementById('modal').style.display='none'}
+
+// AĞAÇ
+let decorations=0;
+const colors=['#ffd878','#ff5267','#76e6ac','#bba1ff','#ffffff'];
+function decorate(){
+ decorations++;
+ document.getElementById('lights').style.color=colors[decorations%colors.length];
+ document.getElementById('lights').style.textShadow='0 0 15px '+colors[decorations%colors.length];
+ document.getElementById('treeMessage').textContent=
+ decorations>=5?'Muhteşem! Ağacın hazır! 🎄✨':'Ağacın '+decorations+'/5 kez süslendi!';
+ document.getElementById('treeEmoji').style.filter=
+ 'drop-shadow(0 0 35px '+colors[decorations%colors.length]+')';
 }
 
-function sound(freq,duration,type="sine",volume=.07,slide=0){
- if(!audioCtx)return;
+// DİLEKLER
+const wishes=[
+ '2027, kendine inandığın ve hayallerini gerçekleştirdiğin bir yıl olsun! 🚀',
+ 'Yeni yılda bol kahkaha, güzel dostluklar ve harika anılar seninle olsun! ✨',
+ 'Her yeni gün sana yeni bir fırsat getirsin. Mutlu yıllar! 🎄',
+ 'Bu yıl öğrendiğin her şey seni daha güçlü yapsın. Başarılar! 🏆',
+ 'Yeni yıl, yepyeni maceralar ve keşiflerle dolsun! 🌟',
+ '2027 yılında güzel sürprizler hiç eksik olmasın! 🎁',
+ 'En güzel anıların henüz yaşanmadı. Mutlu yıllar! 💫'
+];
+function newWish(){
+ const text=document.getElementById('wishText');
+ let next;
+ do{next=wishes[Math.floor(Math.random()*wishes.length)]}
+ while(next===text.textContent);
+ text.style.opacity=0;
+ setTimeout(()=>{text.textContent=next;text.style.opacity=1},250);
+}
+document.getElementById('wishText').style.transition='opacity .25s';
+
+// SES: Web Audio ile basit yılbaşı melodisi
+let audioCtx=null,soundOn=false,soundTimer=null,note=0;
+const melody=[523,659,784,659,698,784,880,784,659,587,523,587,659];
+function playNote(){
+ if(!soundOn||!audioCtx)return;
  const osc=audioCtx.createOscillator();
  const gain=audioCtx.createGain();
- const now=audioCtx.currentTime;
- osc.type=type;
- osc.frequency.setValueAtTime(freq,now);
- if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(1,freq+slide),now+duration);
- gain.gain.setValueAtTime(volume,now);
- gain.gain.exponentialRampToValueAtTime(.001,now+duration);
- osc.connect(gain);
- gain.connect(audioCtx.destination);
- osc.start(now);
- osc.stop(now+duration);
+ osc.type='sine';
+ osc.frequency.value=melody[note++%melody.length];
+ gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.08,audioCtx.currentTime+.03);
+ gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.38);
+ osc.connect(gain);gain.connect(audioCtx.destination);
+ osc.start();osc.stop(audioCtx.currentTime+.4);
 }
-
-function punchSound(){sound(125,.12,"sawtooth",.07,-65)}
-function hitSound(){sound(85,.17,"square",.11,-45)}
-function ultiSound(){
- sound(100,.55,"sawtooth",.12,500);
- setTimeout(()=>sound(500,.45,"sine",.1,-180),100);
- setTimeout(()=>sound(240,.55,"triangle",.1,350),210);
-}
-function winSound(){
- sound(440,.22,"triangle",.1,100);
- setTimeout(()=>sound(550,.22,"triangle",.1,100),150);
- setTimeout(()=>sound(660,.5,"triangle",.12,200),300);
-}
-function loseSound(){
- sound(260,.3,"triangle",.1,-70);
- setTimeout(()=>sound(170,.5,"triangle",.1,-80),250);
-}
-
-function fighter(x,color,isBot,outfitId="black"){
- return {
-  x,y:425,vx:0,vy:0,hp:MAX_HP,color,isBot,outfitId,face:1,
-  attack:0,attackType:"normal",attackDone:false,
-  stun:0,slow:0,shield:0,flash:0,
-  pose:"normal",comboHits:0,hitCooldown:0
- };
-}
-
-function startGame(mode=gameMode||"bot"){
- initAudio();
- stopGame();
-
- document.getElementById("resultScreen").classList.add("hidden");
- document.getElementById("gameScreen").classList.remove("hidden");
- document.getElementById("menu").classList.add("hidden");
- document.getElementById("shop").classList.add("hidden");
- document.getElementById("wardrobe").classList.add("hidden");
-
- gameMode=mode;
- player=fighter(220,outfits.find(o=>o.id===data.equipped).color,false,data.equipped);
-
- if(gameMode==="two"){
-  let chosen=document.getElementById("p2Outfit").value||"black";
-  player2=fighter(780,outfits.find(o=>o.id===chosen).color,false,chosen);
-  bot=null;
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById('soundBtn').textContent=soundOn?'♫ Sesi kapat':'♫ Sesi aç';
+ if(soundOn){
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume();
+  playNote();
+  soundTimer=setInterval(playNote,450);
  }else{
-  player2=null;
-  bot=fighter(780,"#ff5368",true,"bot");
+  clearInterval(soundTimer);
  }
-
- document.getElementById("controls2").classList.toggle("hidden",gameMode!=="two");
- document.getElementById("name1").textContent="OYUNCU 1";
- document.getElementById("name2").textContent=gameMode==="two"?"OYUNCU 2":"BOT";
-
- running=true;
- roundOver=false;
- matchResult=null;
- ultiCharge=0;ultiCharge2=0;
- particles=[];
- effects=[];
- screenFlash=0;
- botCooldown=65;
- attackQueue=false;
- ultiQueue=false;
- joystickX=0;joystickX2=0;
- attackQueue2=false;ultiQueue2=false;
- keys={};
- last=0;
-
- document.getElementById("message").textContent="";
- document.getElementById("hp1").textContent=MAX_HP;
- document.getElementById("hp2").textContent=MAX_HP;
- document.getElementById("bar1").style.width="100%";
- document.getElementById("bar2").style.width="100%";
- document.getElementById("ultiFill").style.width="0%";
- document.getElementById("ultiBtn").style.opacity=.5;
- if(player2){
-  document.getElementById("hp2").textContent=MAX_HP;
-  document.getElementById("bar2").style.width="100%";
- }
- document.getElementById("ultiBtn").style.opacity=.5;
- resetJoy();resetJoy2();
-
- draw();
- raf=requestAnimationFrame(loop);
 }
 
-function stopGame(){
- running=false;
- cancelAnimationFrame(raf);
-}
-
-function leaveGame(){
- stopGame();
- document.getElementById("gameScreen").classList.add("hidden");
- document.getElementById("resultScreen").classList.add("hidden");
- document.getElementById("menu").classList.remove("hidden");
-}
-
-function burst(x,y,color,count=40,power=8){
- for(let i=0;i<count;i++){
-  let angle=Math.random()*Math.PI*2;
-  let speed=1+Math.random()*power;
+// HAVAİ FİŞEKLER
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+let particles=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize();window.addEventListener('resize',resize);
+function burst(x,y){
+ const hue=Math.random()*360;
+ for(let i=0;i<65;i++){
+  const a=Math.PI*2*i/65;
+  const speed=Math.random()*5+2;
   particles.push({
-   x,y,
-   vx:Math.cos(angle)*speed,
-   vy:Math.sin(angle)*speed,
-   life:35+Math.random()*35,
-   maxLife:70,
-   color,
-   size:2+Math.random()*6
+   x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+   life:1,hue
   });
  }
 }
-
-function ring(x,y,color,maxSize=170){
- effects.push({x,y,color,r:5,max:maxSize,life:28,maxLife:28});
-}
-
-function normalAttack(f){
- if(!running||roundOver||f.attack>0||f.stun>0)return;
- f.attack=27;
- f.attackType="normal";
- f.attackDone=false;
- f.comboHits=0;
- if(!f.isBot)punchSound();
-}
-
-function ultimate(f,slot=1){
- let charge=slot===1?ultiCharge:ultiCharge2;
- if(!running||roundOver||charge<100||f.attack>0)return;
-
- if(slot===1)ultiCharge=0;
- else ultiCharge2=0;
-
- let id=f.outfitId;
- f.attack=48;
- f.attackType="ulti";
- f.attackDone=false;
- f.comboHits=0;
- ultiSound();
- screenFlash=12;
- burst(f.x+f.face*55,f.y-65,f.color,100,12);
- ring(f.x,f.y-60,f.color,240);
-
- if(id==="gold"){f.shield=480;f.attackDone=true;}
-
- let labels={
-  black:"💥 GÜÇ PATLAMASI!",
-  blue:"❄ BUZ DARBESİ!",
-  red:"🔥 ALEV DALGASI!",
-  green:"⚡ HIZ FIRTINASI!",
-  gold:"🛡 ALTIN KALKAN!"
- };
-
- document.getElementById("message").textContent=(slot===1?"P1: ":"P2: ")+(labels[id]||"ULTİ!");
-}
-
-function dealHit(a,b){
- if(a.attack<=0)return;
-
- let id=a.outfitId;
- let isUlti=a.attackType==="ulti";
- let active=isUlti?(a.attack<35&&a.attack>8):(a.attack<22&&a.attack>5);
-
- if(!active)return;
-
- let range=isUlti?190:110;
- if(Math.abs(a.x-b.x)>range||Math.abs(a.y-b.y)>110)return;
- if(!isUlti&&a.attackDone)return;
-
- if(isUlti&&!a.isBot&&id==="green"){
-  if(a.comboHits>=3)return;
-  if(a.hitCooldown>0)return;
-  a.comboHits++;
-  a.hitCooldown=8;
- }else{
-  if(a.attackDone)return;
-  a.attackDone=true;
- }
-
- let damage=isUlti?30:(a.isBot?5:7);
-
- if(isUlti&&!a.isBot){
-  if(id==="black")damage=38;
-  if(id==="blue"){damage=27;b.slow=210;}
-  if(id==="red")damage=31;
-  if(id==="green")damage=20;
- }
-
- if(b.shield>0)damage=Math.ceil(damage*.2);
-
- b.hp=Math.max(0,b.hp-damage);
- b.stun=isUlti?13:7;
- b.flash=9;
- b.vx+=a.face*(isUlti?5:2.5);
-
- hitSound();
- burst(b.x,b.y-65,a.color,isUlti?35:14,6);
- ring(b.x,b.y-55,a.color,isUlti?100:55);
-
- if(!a.isBot&&!isUlti){
-  if(a===player)ultiCharge=Math.min(100,ultiCharge+12);
-  if(a===player2)ultiCharge2=Math.min(100,ultiCharge2+12);
- }
-}
-
-function jump(f=player){
- if(!running||roundOver||!f)return;
- if(f.y>=424){
-  f.vy=-14;
-  sound(220,.1,"sine",.04,80);
- }
-}
-
-function endMatch(won,winnerName="OYUNCU 1"){
- if(roundOver)return;
- roundOver=true;
- matchResult=won?"win":"lose";
-
- for(let f of [player,player2,bot].filter(Boolean)){
-  f.vx=0;
-  f.attack=0;
-  f.pose=(f===(winnerName==="OYUNCU 2"?player2:player))?"win":"lose";
- }
-
- if(gameMode==="bot"&&won){
-  data.wins++;
-  data.coins+=25;
-  save();
- }
-
- if(gameMode==="bot"){
-  if(won){
-   winSound();
-   burst(player.x,player.y-100,"#ffd84d",150,13);
-   ring(player.x,player.y-80,"#ffd84d",300);
-  }else loseSound();
-
-  document.getElementById("resultEmoji").textContent=won?"🏆":"💔";
-  document.getElementById("resultTitle").textContent=won?"ZAFER!":"MAĞLUBİYET";
-  document.getElementById("resultTitle").style.color=won?"#ffd84d":"#ff7b8b";
-  document.getElementById("resultText").textContent=won?"Harika dövüştün! 25 jeton kazandın.":"Bu maç botun oldu. Bir sonraki maçta tekrar dene!";
- }else{
-  winSound();
-  document.getElementById("resultEmoji").textContent="🏆";
-  document.getElementById("resultTitle").textContent=winnerName+" KAZANDI!";
-  document.getElementById("resultTitle").style.color="#ffd84d";
-  document.getElementById("resultText").textContent="Güzel maç! Rövanşa hazır mısınız?";
- }
-
- document.getElementById("message").textContent=gameMode==="two"?winnerName+" KAZANDI!":(won?"🏆 ZAFER! +25 JETON":"BOT KAZANDI!");
- draw();
- setTimeout(()=>{
-  if(matchResult)document.getElementById("resultScreen").classList.remove("hidden");
- },700);
-}
-
-function update(dt){
- if(!player)return;
-
- screenFlash=Math.max(0,screenFlash-dt);
-
- for(let i=particles.length-1;i>=0;i--){
-  let p=particles[i];
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
-  p.vy+=.12*dt;
-  p.vx*=.985;
-  p.life-=dt;
-  if(p.life<=0)particles.splice(i,1);
- }
-
- for(let i=effects.length-1;i>=0;i--){
-  let e=effects[i];
-  e.r+=(e.max-e.r)*.12*dt;
-  e.life-=dt;
-  if(e.life<=0)effects.splice(i,1);
- }
-
- if(roundOver)return;
-
- let fighters=[player,...(player2?[player2]:[bot])];
-
- for(let f of fighters){
-  f.attack=Math.max(0,f.attack-dt);
-  f.stun=Math.max(0,f.stun-dt);
-  f.slow=Math.max(0,f.slow-dt);
-  f.shield=Math.max(0,f.shield-dt);
-  f.flash=Math.max(0,f.flash-dt);
-  f.hitCooldown=Math.max(0,f.hitCooldown-dt);
- }
-
- let enemy=player2||bot;
- player.face=enemy.x>player.x?1:-1;
- enemy.face=player.x>enemy.x?1:-1;
-
- if(player.stun<=0){
-  let move=(keys.a?-1:0)+(keys.d?1:0)+joystickX;
-  player.vx=Math.max(-1,Math.min(1,move))*4;
- }else player.vx*=.85;
-
- if(attackQueue){
-  normalAttack(player);
-  attackQueue=false;
- }
-
- if(ultiQueue){
-  ultimate(player,1);
-  ultiQueue=false;
- }
-
- if(player2){
-  if(player2.stun<=0){
-   let move=(keys.arrowleft?-1:0)+(keys.arrowright?1:0)+joystickX2;
-   player2.vx=Math.max(-1,Math.min(1,move))*4;
-  }else player2.vx*=.85;
-
-  if(attackQueue2){
-   normalAttack(player2);
-   attackQueue2=false;
-  }
-
-  if(ultiQueue2){
-   ultimate(player2,2);
-   ultiQueue2=false;
-  }
- }else{
-  botCooldown-=dt;
-
-  if(bot.stun<=0){
-   let distance=player.x-bot.x;
-   let dist=Math.abs(distance);
-
-   if(dist>85)bot.vx=Math.sign(distance)*(bot.slow>0?1.4:3.0);
-   else{
-    bot.vx*=.45;
-    if(botCooldown<=0){
-     normalAttack(bot);
-     botCooldown=38+Math.random()*28;
-    }
-   }
-
-   if(dist<155&&player.attack>5&&Math.random()<.045&&bot.y>=424)bot.vy=-11;
-   if(dist<130&&Math.random()<.012&&bot.y>=424)bot.vy=-13;
-  }else bot.vx*=.85;
- }
-
- for(let f of fighters){
-  f.x+=f.vx*dt;
-  f.vy+=.62*dt;
-  f.y+=f.vy*dt;
-  if(f.y>425){f.y=425;f.vy=0;}
-  f.x=Math.max(55,Math.min(945,f.x));
- }
-
- dealHit(player,enemy);
- dealHit(enemy,player);
-
- document.getElementById("hp1").textContent=Math.ceil(player.hp);
- document.getElementById("hp2").textContent=Math.ceil(enemy.hp);
- document.getElementById("bar1").style.width=(player.hp/MAX_HP*100)+"%";
- document.getElementById("bar2").style.width=(enemy.hp/MAX_HP*100)+"%";
- document.getElementById("ultiFill").style.width=ultiCharge+"%";
- document.getElementById("ultiBtn").style.opacity=ultiCharge>=100?1:.5;
-
- if(player2){
-  document.getElementById("ultiFill2").style.width=ultiCharge2+"%";
-  document.getElementById("ultiBtn2").style.opacity=ultiCharge2>=100?1:.5;
-
-  if(player2.hp<=0)endMatch(false,"OYUNCU 1");
-  else if(player.hp<=0)endMatch(false,"OYUNCU 2");
- }else if(bot.hp<=0)endMatch(true);
- else if(player.hp<=0)endMatch(false);
-}
-
-function drawFighter(f){
- ctx.save();
- ctx.translate(f.x,f.y);
- ctx.scale(f.face,1);
- ctx.lineCap="round";
- ctx.lineJoin="round";
-
- let color=f.flash>0?"#ffffff":f.color;
- let isWin=f.pose==="win";
- let isLose=f.pose==="lose";
-
- function skeleton(){
-  ctx.beginPath();
-  ctx.arc(0,-85,21,0,Math.PI*2);
-  ctx.stroke();
-
-  ctx.beginPath();
-
-  if(isWin){
-   ctx.moveTo(0,-63);ctx.lineTo(0,-5);
-   ctx.moveTo(0,-48);ctx.lineTo(28,-82);ctx.lineTo(42,-105);
-   ctx.moveTo(0,-48);ctx.lineTo(-28,-82);ctx.lineTo(-42,-105);
-   ctx.moveTo(0,-5);ctx.lineTo(25,5);ctx.lineTo(35,34);
-   ctx.moveTo(0,-5);ctx.lineTo(-20,5);ctx.lineTo(-27,34);
-  }else if(isLose){
-   ctx.moveTo(0,-63);ctx.lineTo(0,-5);
-   ctx.moveTo(0,-48);ctx.lineTo(28,-30);
-   ctx.moveTo(0,-48);ctx.lineTo(-28,-30);
-   ctx.moveTo(0,-5);ctx.lineTo(30,15);ctx.lineTo(45,15);
-   ctx.moveTo(0,-5);ctx.lineTo(-30,15);ctx.lineTo(-45,15);
-  }else{
-   ctx.moveTo(0,-63);ctx.lineTo(0,-5);
-   ctx.moveTo(0,-48);
-
-   if(f.attack>0){
-    ctx.lineTo(25,-48);
-    ctx.lineTo(f.attackType==="ulti"?115:75,-55);
-   }else{
-    ctx.lineTo(28,-25);
-    ctx.moveTo(0,-48);
-    ctx.lineTo(-25,-25);
-   }
-
-   ctx.moveTo(0,-5);
-   if(f.attack>0&&f.attackType==="normal"){
-    ctx.lineTo(22,0);
-    ctx.lineTo(65,-25);
-   }else{
-    ctx.lineTo(22,5);
-    ctx.lineTo(28,34);
-    ctx.moveTo(0,-5);
-    ctx.lineTo(-20,5);
-    ctx.lineTo(-27,34);
-   }
-  }
-  ctx.stroke();
- }
-
- ctx.lineWidth=15;
- ctx.strokeStyle="#111827";
- skeleton();
-
- ctx.lineWidth=8;
- ctx.strokeStyle=color;
- skeleton();
-
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(0,-85,14,0,Math.PI*2);
- ctx.fill();
-
- ctx.strokeStyle="#111827";
- ctx.lineWidth=3;
- ctx.stroke();
-
- if(f.attackType==="ulti"&&f.attack>0){
-  let aura=100+Math.sin(performance.now()/55)*12;
-  ctx.globalAlpha=.22;
-  ctx.fillStyle=f.color;
-  ctx.beginPath();
-  ctx.arc(35,-55,aura,0,Math.PI*2);
-  ctx.fill();
-  ctx.globalAlpha=1;
-
-  ctx.strokeStyle=f.color;
-  ctx.lineWidth=5;
-  ctx.beginPath();
-  ctx.arc(35,-55,aura,0,Math.PI*2);
-  ctx.stroke();
- }
-
- if(f.shield>0){
-  ctx.strokeStyle="#f8d65a";
-  ctx.lineWidth=6;
-  ctx.beginPath();
-  ctx.arc(0,-50,68,0,Math.PI*2);
-  ctx.stroke();
- }
-
- ctx.restore();
-}
-
-function drawParticles(){
- for(let p of particles){
-  ctx.globalAlpha=Math.max(0,p.life/p.maxLife);
-  ctx.fillStyle=p.color;
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ particles=particles.filter(p=>p.life>0);
+ for(const p of particles){
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.life-=.013;
+  ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);
+  ctx.fillStyle=`hsla(${p.hue},100%,70%,${p.life})`;
   ctx.fill();
  }
- ctx.globalAlpha=1;
-
- for(let e of effects){
-  ctx.globalAlpha=Math.max(0,e.life/e.maxLife);
-  ctx.strokeStyle=e.color;
-  ctx.lineWidth=5;
-  ctx.beginPath();
-  ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
-  ctx.stroke();
- }
- ctx.globalAlpha=1;
+ requestAnimationFrame(animate);
 }
-
-function draw(){
- if(!player||(!bot&&!player2))return;
-
- ctx.clearRect(0,0,1000,600);
-
- let g=ctx.createLinearGradient(0,0,0,600);
- g.addColorStop(0,"#45446f");
- g.addColorStop(1,"#242c49");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,1000,600);
-
- for(let i=0;i<8;i++){
-  ctx.fillStyle="rgba(160,150,255,.12)";
-  ctx.beginPath();
-  ctx.arc(80+i*125,150+(i%2)*45,45,0,Math.PI*2);
-  ctx.fill();
- }
-
- ctx.fillStyle="#303452";
- ctx.beginPath();
- ctx.moveTo(0,450);
- ctx.lineTo(150,280);
- ctx.lineTo(330,450);
- ctx.lineTo(520,260);
- ctx.lineTo(720,450);
- ctx.lineTo(870,290);
- ctx.lineTo(1000,450);
- ctx.fill();
-
- ctx.fillStyle="#343b56";
- ctx.fillRect(0,450,1000,150);
- ctx.fillStyle="#7d83a8";
- ctx.fillRect(0,450,1000,7);
-
- ctx.strokeStyle="#59617f";
- ctx.lineWidth=2;
- for(let x=0;x<1000;x+=100){
-  ctx.beginPath();
-  ctx.moveTo(x,457);
-  ctx.lineTo(x-35,600);
-  ctx.stroke();
- }
-
- ctx.font="bold 22px Arial";
- ctx.textAlign="center";
- ctx.fillStyle="#ffffff";
- ctx.fillText("OYUNCU 1",player.x,player.y-155);
-
- let enemy=player2||bot;
- ctx.fillStyle=player2?"#ffb0b9":"#ff9aa5";
- ctx.fillText(player2?"OYUNCU 2":"BOT",enemy.x,enemy.y-155);
-
- drawFighter(player);
- drawFighter(enemy);
- drawParticles();
-
- if(ultiCharge>=100){
-  ctx.fillStyle="#e4caff";
-  ctx.font="bold 24px Arial";
-  ctx.fillText("⚡ ULTİ HAZIR! (F)",500,45);
- }
-
- if(screenFlash>0){
-  ctx.fillStyle="rgba(255,255,255,"+(screenFlash/45)+")";
-  ctx.fillRect(0,0,1000,600);
- }
+animate();
+function celebrate(){
+ burst(Math.random()*innerWidth,Math.random()*innerHeight*.65);
+ burst(Math.random()*innerWidth,Math.random()*innerHeight*.65);
+ document.getElementById('celebrateText').textContent='🎉 MUTLU YILLAR 2027! 🎉';
 }
-
-function loop(t){
- if(!running)return;
- let dt=Math.min(2,(t-last||16.67)/16.67);
- last=t;
- update(dt);
- draw();
- if(running)raf=requestAnimationFrame(loop);
-}
-
-window.addEventListener("keydown",e=>{
- let k=e.key.toLowerCase();
-
- if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();
-
- if(k===" "&&!e.repeat)jump(player);
- if(k==="f"&&!e.repeat)ultiQueue=true;
- if(k==="j")attackQueue=true;
- if(k==="arrowup"&&!e.repeat)jump(player2);
- if(k==="1"||k==="numpad1")attackQueue2=true;
- if(k==="3"||k==="numpad3")ultiQueue2=true;
-
- keys[k]=true;
-});
-
-window.addEventListener("keyup",e=>{
- keys[e.key.toLowerCase()]=false;
-});
-
-canvas.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse"&&e.button===0)attackQueue=true;
-});
-
-function bindButton(id,fn){
- document.getElementById(id).addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  initAudio();
-  fn();
- });
-}
-
-bindButton("hitBtn",()=>attackQueue=true);
-bindButton("ultiBtn",()=>ultiQueue=true);
-bindButton("jumpBtn",()=>jump(player));
-bindButton("hitBtn2",()=>attackQueue2=true);
-bindButton("ultiBtn2",()=>ultiQueue2=true);
-bindButton("jumpBtn2",()=>jump(player2));
-
-function setupJoystick(joyId,stickId,setValue){
- const el=document.getElementById(joyId);
- const knob=document.getElementById(stickId);
- let pointer=null;
-
- function move(e){
-  let r=el.getBoundingClientRect();
-  let dx=e.clientX-(r.left+r.width/2);
-  let dy=e.clientY-(r.top+r.height/2);
-  let max=35;
-  let len=Math.hypot(dx,dy);
-
-  if(len>max){
-   dx=dx/len*max;
-   dy=dy/len*max;
-  }
-
-  knob.style.left=(r.width/2-24+dx)+"px";
-  knob.style.top=(r.height/2-24+dy)+"px";
-  setValue(dx/max);
- }
-
- function reset(){
-  pointer=null;
-  setValue(0);
-  let r=el.getBoundingClientRect();
-  knob.style.left=(r.width/2-24)+"px";
-  knob.style.top=(r.height/2-24)+"px";
- }
-
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  initAudio();
-  pointer=e.pointerId;
-  el.setPointerCapture(e.pointerId);
-  move(e);
- });
-
- el.addEventListener("pointermove",e=>{
-  if(e.pointerId===pointer)move(e);
- });
-
- el.addEventListener("pointerup",reset);
- el.addEventListener("pointercancel",reset);
-
- return reset;
-}
-
-const resetJoy=setupJoystick("joystick","stick",v=>joystickX=v);
-const resetJoy2=setupJoystick("joystick2","stick2",v=>joystickX2=v);
-
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden){
-  keys={};
-  resetJoy();
- }
-});
 </script>
 </body>
 </html>
