@@ -1,442 +1,122 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yılbaşı 2027 | Yeni Bir Başlangıç</title>
+<title>YAVUZ BAHARAT - Gizli Karışım Labı</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=Playfair+Display:wght@700;900&display=swap');
-
-:root {
-  --gold:#ffd878;
-  --red:#ff5267;
-  --green:#76e6ac;
-  --white:#fffaf1;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;
- color:var(--white);
- font-family:'DM Sans',sans-serif;
- background:#071c20;
- overflow-x:hidden;
-}
-body:before{
- content:"";
- position:fixed;inset:0;z-index:-2;
- background:
- radial-gradient(ellipse at 15% 15%,#174b43 0,transparent 45%),
- radial-gradient(ellipse at 85% 35%,#352044 0,transparent 48%),
- linear-gradient(145deg,#061c22,#102b2b 55%,#160e27);
-}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:10}
-.snowflake{
- position:absolute;top:-20px;color:white;
- opacity:.8;animation:fall linear infinite;
- text-shadow:0 0 8px white;
-}
-@keyframes fall{
- to{transform:translateY(110vh) translateX(60px) rotate(360deg)}
-}
-header{
- position:absolute;top:0;left:0;width:100%;
- padding:25px 7%;display:flex;justify-content:space-between;
- align-items:center;z-index:5;
-}
-.logo{font-weight:900;letter-spacing:2px;color:var(--gold)}
-nav{display:flex;gap:25px}
-nav a{color:#eee;text-decoration:none;font-size:13px}
-nav a:hover{color:var(--gold)}
-.sound{
- border:1px solid #ffffff55;background:#ffffff10;
- color:white;padding:10px 15px;border-radius:30px;
- cursor:pointer;
-}
-.hero{
- min-height:100vh;display:flex;align-items:center;
- justify-content:center;text-align:center;padding:120px 20px 70px;
- position:relative;
-}
-.hero-content{max-width:850px;z-index:2}
-.eyebrow{
- color:var(--green);letter-spacing:5px;font-size:12px;
- font-weight:700;text-transform:uppercase;
-}
-h1{
- font-family:'Playfair Display',serif;
- font-size:clamp(65px,12vw,135px);
- line-height:.95;margin:25px 0;
- letter-spacing:-5px;
- background:linear-gradient(120deg,#fff,#ffd878,#fff3c9);
- -webkit-background-clip:text;color:transparent;
- filter:drop-shadow(0 5px 25px #ffda7430);
-}
-.hero p{color:#d5e2dd;font-size:17px;line-height:1.8}
-.gold{color:var(--gold)}
-.primary{
- display:inline-block;margin-top:25px;
- padding:15px 30px;border-radius:40px;
- background:linear-gradient(110deg,#f6ca69,#f59b4b);
- color:#291a13;text-decoration:none;font-weight:900;
- border:0;cursor:pointer;transition:.25s;
-}
-.primary:hover{transform:translateY(-4px);box-shadow:0 10px 30px #ffc55b50}
-.tree{
- position:absolute;right:5%;bottom:0;
- font-size:clamp(120px,23vw,260px);
- opacity:.9;filter:drop-shadow(0 0 30px #5aff9d30);
- animation:sway 4s ease-in-out infinite alternate;
-}
-.tree.left{right:auto;left:4%;font-size:clamp(80px,15vw,170px);opacity:.4}
-@keyframes sway{to{transform:rotate(3deg)}}
-.star{
- position:absolute;color:var(--gold);font-size:22px;
- animation:twinkle 2s infinite alternate;
-}
-@keyframes twinkle{to{opacity:.2;transform:scale(.7)}}
-.section{
- padding:100px 7%;text-align:center;
- position:relative;
-}
-.section-title{
- font-family:'Playfair Display',serif;
- font-size:clamp(35px,6vw,60px);margin:0 0 15px;
-}
-.subtitle{color:#aebfba;margin-bottom:45px}
-.countdown{
- display:flex;justify-content:center;gap:15px;flex-wrap:wrap;
-}
-.timebox{
- width:125px;padding:25px 10px;
- border:1px solid #ffffff24;
- border-radius:20px;background:#ffffff0b;
- backdrop-filter:blur(12px);
-}
-.timebox strong{
- display:block;font-size:45px;color:var(--gold);
- font-weight:900;
-}
-.timebox span{font-size:11px;letter-spacing:2px;color:#b9ccc4}
-.gift-grid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:20px;max-width:900px;margin:auto;
-}
-.gift{
- min-height:190px;padding:25px;
- background:linear-gradient(145deg,#ffffff13,#ffffff05);
- border:1px solid #ffffff20;border-radius:22px;
- cursor:pointer;transition:.3s;
-}
-.gift:hover{transform:translateY(-8px);border-color:var(--gold)}
-.gift-icon{font-size:65px;display:block;margin-bottom:15px}
-.gift h3{margin:0;color:var(--gold)}
-.gift p{color:#aebfba;font-size:13px}
-.wish-card{
- max-width:700px;margin:auto;padding:45px 25px;
- background:linear-gradient(135deg,#ffffff12,#ffffff05);
- border:1px solid #ffffff22;border-radius:25px;
-}
-#wishText{
- font-family:'Playfair Display',serif;
- font-size:clamp(22px,4vw,35px);line-height:1.5;
- min-height:100px;
-}
-button.secondary{
- padding:13px 23px;border-radius:30px;
- color:white;background:#ffffff12;
- border:1px solid #ffffff44;cursor:pointer;
-}
-button.secondary:hover{background:#ffffff25}
-.tree-stage{
- font-size:145px;cursor:pointer;display:inline-block;
- filter:drop-shadow(0 0 30px #47ff9b35);
- transition:.3s;
-}
-.tree-stage:hover{transform:scale(1.08)}
-.lights{letter-spacing:12px;font-size:24px;color:var(--gold)}
-footer{
- text-align:center;padding:45px 20px;
- border-top:1px solid #ffffff18;color:#9baea7;font-size:13px;
-}
-#modal{
- position:fixed;inset:0;background:#000b;
- z-index:30;display:none;align-items:center;
- justify-content:center;padding:20px;
-}
-.modal-box{
- background:#12352f;border:1px solid #ffffff40;
- border-radius:25px;padding:40px;text-align:center;
- max-width:450px;width:100%;
-}
-.modal-box .big{font-size:65px}
-#modalText{font-size:19px;line-height:1.7}
-#fireworks{
- position:fixed;inset:0;pointer-events:none;z-index:20;
-}
-@media(max-width:650px){
- header{padding:18px 5%}
- nav{display:none}
- .tree{right:0;opacity:.45}
- .tree.left{left:0;opacity:.2}
- .gift-grid{grid-template-columns:1fr}
- .timebox{width:calc(50% - 10px)}
- .section{padding:75px 6%}
- h1{letter-spacing:-3px}
-}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{background:#1a0f08;color:#fff;overflow-x:hidden}
+  header{text-align:center;padding:40px 20px;background:linear-gradient(180deg,#3d1a00,#1a0f08)}
+  header h1{font-size:42px;letter-spacing:2px;color:#ffb300}
+  header p{opacity:.8;margin-top:8px}
+  .jar-wrap{text-align:center;padding:20px}
+  .jar{width:180px;height:220px;border:4px solid #fff3;border-radius:20px 20px 40px 40px;margin:0 auto;position:relative;overflow:hidden;background:#0005;display:flex;align-items:flex-end;justify-content:center}
+  .fill{width:100%;background:linear-gradient(#ff5722,#ffb300,#c62828);transition:height .6s;height:5%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#000}
+  .spices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:20px;max-width:700px;margin:auto}
+  .spice{background:#2d1a0e;border:2px solid #ffb30033;border-radius:16px;padding:16px 10px;width:140px;cursor:pointer;text-align:center;transition:.2s}
+  .spice:hover{transform:scale(1.08) rotate(-2deg);background:#ffb300;color:#000}
+  .spice span{font-size:38px;display:block}
+  .spice b{display:block;margin-top:6px}
+  .spice small{opacity:.7}
+  #result{background:#fff;color:#222;max-width:600px;margin:20px auto;padding:24px;border-radius:20px;text-align:center;display:none}
+  #result h2{color:#c62828}
+  #fal{font-style:italic;margin-top:12px;font-size:18px}
+  button{background:#ffb300;border:none;padding:14px 28px;border-radius:99px;font-weight:800;font-size:16px;cursor:pointer;margin-top:10px}
+  button:hover{background:#fff}
+  .confetti{position:fixed;top:-20px;animation:fall 2s linear forwards;z-index:99}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  footer{text-align:center;padding:20px;opacity:.5;font-size:13px}
 </style>
 </head>
 <body>
-<div id="snow"></div>
-<canvas id="fireworks"></canvas>
 
 <header>
- <div class="logo">✦ NY 2027</div>
- <nav>
-  <a href="#countdown">GERİ SAYIM</a>
-  <a href="#gifts">HEDİYELER</a>
-  <a href="#wishes">DİLEKLER</a>
- </nav>
- <button class="sound" id="soundBtn" onclick="toggleSound()">♫ Sesi aç</button>
+  <div style="font-size:50px">🌶️</div>
+  <h1>YAVUZ BAHARAT</h1>
+  <p>Antakya'dan Gizli Karışım Laboratuvarı<br>3 baharat seç, kaderin belirlensin!</p>
 </header>
 
-<main>
-<section class="hero">
- <div class="star" style="top:20%;left:20%">✦</div>
- <div class="star" style="top:35%;right:20%">✧</div>
- <div class="star" style="top:70%;left:30%">✦</div>
- <div class="tree left">🎄</div>
- <div class="tree">🎄</div>
- <div class="hero-content">
-  <div class="eyebrow">✦ 365 yeni ihtimal ✦</div>
-  <h1>HELLO<br>2027</h1>
-  <p>Bir yıl daha bitiyor.<br>
-  Yeni hayaller, yeni maceralar ve yepyeni başlangıçlar bizi bekliyor.</p>
-  <a class="primary" href="#countdown">YENİ YILA YOLCULUK ↓</a>
- </div>
-</section>
-
-<section class="section" id="countdown">
- <div class="eyebrow">BÜYÜK GECE YAKLAŞIYOR</div>
- <h2 class="section-title">Zamanı geri sar! ⏳</h2>
- <p class="subtitle">2027'ye kalan süre</p>
- <div class="countdown">
-  <div class="timebox"><strong id="days">00</strong><span>GÜN</span></div>
-  <div class="timebox"><strong id="hours">00</strong><span>SAAT</span></div>
-  <div class="timebox"><strong id="minutes">00</strong><span>DAKİKA</span></div>
-  <div class="timebox"><strong id="seconds">00</strong><span>SANİYE</span></div>
- </div>
-</section>
-
-<section class="section" id="gifts">
- <div class="eyebrow">SANA ÖZEL</div>
- <h2 class="section-title">Sürpriz kutular 🎁</h2>
- <p class="subtitle">Bir kutu seç. İçinde ne olduğunu keşfet!</p>
- <div class="gift-grid">
-  <div class="gift" onclick="openGift(0)">
-   <span class="gift-icon">🎁</span>
-   <h3>Birinci hediye</h3><p>Acaba içinde ne var?</p>
-  </div>
-  <div class="gift" onclick="openGift(1)">
-   <span class="gift-icon">🎀</span>
-   <h3>İkinci hediye</h3><p>Bu biraz gizemli...</p>
-  </div>
-  <div class="gift" onclick="openGift(2)">
-   <span class="gift-icon">✨</span>
-   <h3>Üçüncü hediye</h3><p>Belki de en güzeli!</p>
-  </div>
- </div>
-</section>
-
-<section class="section" id="tree">
- <div class="eyebrow">YILBAŞI GELENEĞİ</div>
- <h2 class="section-title">Ağacı süsle! 🎄</h2>
- <p class="subtitle">Ağaca tıkla, ışıklarını değiştir.</p>
- <div class="tree-stage" id="treeEmoji" onclick="decorate()">🎄</div>
- <div class="lights" id="lights">● ● ● ● ●</div>
- <p id="treeMessage" style="color:#b9ccc4">Ağacın henüz süslenmedi!</p>
-</section>
-
-<section class="section" id="wishes">
- <div class="eyebrow">YENİ YIL MESAJI</div>
- <h2 class="section-title">Bir dilek tut! ⭐</h2>
- <p class="subtitle">2027 için sana özel bir mesaj.</p>
- <div class="wish-card">
-  <div id="wishText">Yeni yılın sana mutluluk, başarı ve unutulmaz anılar getirmesini dilerim. ✨</div>
-  <button class="primary" onclick="newWish()">YENİ DİLEK BUL ✨</button>
- </div>
-</section>
-
-<section class="section">
- <div class="eyebrow">SON BİR SÜRPRİZ</div>
- <h2 class="section-title">2027'ye hazır mısın?</h2>
- <p class="subtitle">Yeni yılın gelişini kutlamak için aşağıya tıkla!</p>
- <button class="primary" onclick="celebrate()" style="font-size:17px">🎆 YENİ YILI KUTLA 🎆</button>
- <p id="celebrateText" style="font-size:25px;color:var(--gold);margin-top:30px"></p>
-</section>
-</main>
-
-<footer>
- <div style="font-size:30px">❄️ 🎄 ✨</div>
- <p>YENİ BİR YIL. YENİ HAYALLER. YENİ BAŞLANGIÇLAR.</p>
- <p>© 2027 • Mutlu yıllar!</p>
-</footer>
-
-<div id="modal" onclick="if(event.target===this)closeGift()">
- <div class="modal-box">
-  <div class="big" id="modalIcon">🎁</div>
-  <h2 id="modalTitle" style="color:#ffd878">Sürpriz!</h2>
-  <p id="modalText"></p>
-  <button class="primary" onclick="closeGift()">HARİKA! ✨</button>
- </div>
+<div class="jar-wrap">
+  <div class="jar"><div class="fill" id="fill">%0</div></div>
+  <p id="sayac" style="margin-top:10px">Seçilen: 0 / 3</p>
 </div>
 
+<div class="spices" id="spices"></div>
+
+<div style="text-align:center">
+  <button onclick="karistir()">🔥 KARIŞTIR VE FALIMA BAK</button>
+  <br><button onclick="sifirla()" style="background:#fff3;color:#fff">Sıfırla</button>
+</div>
+
+<div id="result">
+  <h2 id="karisimAdi">...</h2>
+  <p id="aciklama"></p>
+  <p id="fal"></p>
+  <p style="margin-top:15px">📸 Bu karışımı ekran görüntüsü alıp arkadaşına gönder!</p>
+</div>
+
+<footer>Hatay • Antakya • Yavuz Baharat - 2026</footer>
+
 <script>
-// KAR YAĞIŞI
-const snow=document.getElementById('snow');
-for(let i=0;i<90;i++){
- const flake=document.createElement('span');
- flake.className='snowflake';
- flake.textContent=['❄','❅','·','✧'][Math.floor(Math.random()*4)];
- flake.style.left=Math.random()*100+'%';
- flake.style.fontSize=(Math.random()*15+7)+'px';
- flake.style.animationDuration=(Math.random()*9+6)+'s';
- flake.style.animationDelay=(-Math.random()*15)+'s';
- snow.appendChild(flake);
-}
-
-// GERİ SAYIM
-function countdown(){
- const target=new Date('2027-01-01T00:00:00+03:00').getTime();
- const diff=target-Date.now();
- if(diff<=0){
-  ['days','hours','minutes','seconds'].forEach(x=>document.getElementById(x).textContent='00');
-  document.querySelector('.subtitle').textContent='MUTLU YILLAR! 🎉';
-  return;
- }
- const values={
-  days:Math.floor(diff/86400000),
-  hours:Math.floor(diff/3600000)%24,
-  minutes:Math.floor(diff/60000)%60,
-  seconds:Math.floor(diff/1000)%60
- };
- for(const [id,value] of Object.entries(values)){
-  document.getElementById(id).textContent=String(value).padStart(2,'0');
- }
-}
-countdown();
-setInterval(countdown,1000);
-
-// HEDİYELER
-const gifts=[
- {icon:'🏆',title:'Başarı!',text:'Bu yıl hayallerinin peşinden gitmekten vazgeçme. Başarabileceğin çok şey var!'},
- {icon:'💎',title:'Değerli bir hatırlatma',text:'Senin için en değerli şeylerden biri, güzel anılar biriktirmek. Kendine iyi bak!'},
- {icon:'🚀',title:'Yeni maceralar!',text:'2027 yeni keşifler, yeni projeler ve yepyeni fırsatlarla dolu olsun!'}
+const baharatlar = [
+  {ad:"Pul Biber", emoji:"🌶️", guc:25, not:"Ateşli"},
+  {ad:"Kimyon", emoji:"🫘", guc:20, not:"Topraksı"},
+  {ad:"Kekik", emoji:"🌿", guc:15, not:"Dağ kokusu"},
+  {ad:"Sumak", emoji:"🍇", guc:18, not:"Ekşi"},
+  {ad:"İsot", emoji:"🔥", guc:30, not:"Urfa ateşi"},
+  {ad:"Nane", emoji:"🍃", guc:12, not:"Ferahlık"},
+  {ad:"Tarçın", emoji:"🪵", guc:14, not:"Tatlı sır"},
+  {ad:"Zerdeçal", emoji:"✨", guc:16, not:"Altın toz"},
 ];
-function openGift(n){
- document.getElementById('modalIcon').textContent=gifts[n].icon;
- document.getElementById('modalTitle').textContent=gifts[n].title;
- document.getElementById('modalText').textContent=gifts[n].text;
- document.getElementById('modal').style.display='flex';
-}
-function closeGift(){document.getElementById('modal').style.display='none'}
 
-// AĞAÇ
-let decorations=0;
-const colors=['#ffd878','#ff5267','#76e6ac','#bba1ff','#ffffff'];
-function decorate(){
- decorations++;
- document.getElementById('lights').style.color=colors[decorations%colors.length];
- document.getElementById('lights').style.textShadow='0 0 15px '+colors[decorations%colors.length];
- document.getElementById('treeMessage').textContent=
- decorations>=5?'Muhteşem! Ağacın hazır! 🎄✨':'Ağacın '+decorations+'/5 kez süslendi!';
- document.getElementById('treeEmoji').style.filter=
- 'drop-shadow(0 0 35px '+colors[decorations%colors.length]+')';
-}
+let secilen = [];
+const container = document.getElementById('spices');
 
-// DİLEKLER
-const wishes=[
- '2027, kendine inandığın ve hayallerini gerçekleştirdiğin bir yıl olsun! 🚀',
- 'Yeni yılda bol kahkaha, güzel dostluklar ve harika anılar seninle olsun! ✨',
- 'Her yeni gün sana yeni bir fırsat getirsin. Mutlu yıllar! 🎄',
- 'Bu yıl öğrendiğin her şey seni daha güçlü yapsın. Başarılar! 🏆',
- 'Yeni yıl, yepyeni maceralar ve keşiflerle dolsun! 🌟',
- '2027 yılında güzel sürprizler hiç eksik olmasın! 🎁',
- 'En güzel anıların henüz yaşanmadı. Mutlu yıllar! 💫'
-];
-function newWish(){
- const text=document.getElementById('wishText');
- let next;
- do{next=wishes[Math.floor(Math.random()*wishes.length)]}
- while(next===text.textContent);
- text.style.opacity=0;
- setTimeout(()=>{text.textContent=next;text.style.opacity=1},250);
-}
-document.getElementById('wishText').style.transition='opacity .25s';
+baharatlar.forEach((b,i)=>{
+  const d = document.createElement('div');
+  d.className='spice';
+  d.innerHTML = `<span>${b.emoji}</span><b>${b.ad}</b><small>${b.not} • +%${b.guc} Güç</small>`;
+  d.onclick = ()=>{
+    if(secilen.includes(b)) return alert("Bunu zaten ekledin!");
+    if(secilen.length>=3) return alert("Kavanoz doldu! Önce karıştır.");
+    secilen.push(b);
+    d.style.opacity=.3;
+    guncelle();
+  };
+  container.appendChild(d);
+});
 
-// SES: Web Audio ile basit yılbaşı melodisi
-let audioCtx=null,soundOn=false,soundTimer=null,note=0;
-const melody=[523,659,784,659,698,784,880,784,659,587,523,587,659];
-function playNote(){
- if(!soundOn||!audioCtx)return;
- const osc=audioCtx.createOscillator();
- const gain=audioCtx.createGain();
- osc.type='sine';
- osc.frequency.value=melody[note++%melody.length];
- gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
- gain.gain.exponentialRampToValueAtTime(.08,audioCtx.currentTime+.03);
- gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.38);
- osc.connect(gain);gain.connect(audioCtx.destination);
- osc.start();osc.stop(audioCtx.currentTime+.4);
-}
-function toggleSound(){
- soundOn=!soundOn;
- document.getElementById('soundBtn').textContent=soundOn?'♫ Sesi kapat':'♫ Sesi aç';
- if(soundOn){
-  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-  audioCtx.resume();
-  playNote();
-  soundTimer=setInterval(playNote,450);
- }else{
-  clearInterval(soundTimer);
- }
+function guncelle(){
+  const toplam = secilen.reduce((a,b)=>a+b.guc,0);
+  document.getElementById('fill').style.height = Math.min(95, 5+toplam)+'%';
+  document.getElementById('fill').innerText = '%'+Math.min(95, 5+toplam);
+  document.getElementById('sayac').innerText = `Seçilen: ${secilen.length} / 3 - ${secilen.map(s=>s.ad).join(', ')}`;
 }
 
-// HAVAİ FİŞEKLER
-const canvas=document.getElementById('fireworks');
-const ctx=canvas.getContext('2d');
-let particles=[];
-function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
-resize();window.addEventListener('resize',resize);
-function burst(x,y){
- const hue=Math.random()*360;
- for(let i=0;i<65;i++){
-  const a=Math.PI*2*i/65;
-  const speed=Math.random()*5+2;
-  particles.push({
-   x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-   life:1,hue
-  });
- }
+function karistir(){
+  if(secilen.length<3) return alert("Önce 3 baharat seçmelisin!");
+  const isimler = ["Antakya Efsanesi","Yavuz'un Sırrı","Asi Nehri Ateşi","Künefe Canavarı","Hatay Fırtınası","Dürüm Ustası Karışımı"];
+  const fallar = [
+    "Bu hafta çok güzel bir haber alacaksın, telefonunu sessize alma!",
+    "Biri sana künefe ısmarlayacak. Reddetme.",
+    "Baharatın bol olsun, derdin az olsun.",
+    "Yakında biri 'bu yemek nasıl bu kadar güzel olmuş?' diye soracak. Sırrı söyleme!",
+    "Şansın bu hafta pul biber gibi: yakıcı ama bağımlılık yapıcı."
+  ];
+  document.getElementById('karisimAdi').innerText = isimler[Math.floor(Math.random()*isimler.length)];
+  document.getElementById('aciklama').innerText = `İçinde: ${secilen.map(s=>s.ad).join(' + ')} var. Bu karışım kebaba, çiğ köfteye ve lahmacuna efsane gider.`;
+  document.getElementById('fal').innerText = "🔮 Baharat Falın: " + fallar[Math.floor(Math.random()*fallar.length)];
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');
+    c.className='confetti'; c.innerText=['🌶️','✨','🔥','🌿'][Math.floor(Math.random()*4)];
+    c.style.left=Math.random()*100+'vw'; c.style.fontSize=(20+Math.random()*20)+'px';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),2500);
+  }
 }
-function animate(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
- particles=particles.filter(p=>p.life>0);
- for(const p of particles){
-  p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.life-=.013;
-  ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);
-  ctx.fillStyle=`hsla(${p.hue},100%,70%,${p.life})`;
-  ctx.fill();
- }
- requestAnimationFrame(animate);
-}
-animate();
-function celebrate(){
- burst(Math.random()*innerWidth,Math.random()*innerHeight*.65);
- burst(Math.random()*innerWidth,Math.random()*innerHeight*.65);
- document.getElementById('celebrateText').textContent='🎉 MUTLU YILLAR 2027! 🎉';
-}
+function sifirla(){ location.reload(); }
 </script>
 </body>
 </html>
