@@ -1,122 +1,268 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YAVUZ BAHARAT - Gizli Karışım Labı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ARABA SIMULATOR V0.1</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-  body{background:#1a0f08;color:#fff;overflow-x:hidden}
-  header{text-align:center;padding:40px 20px;background:linear-gradient(180deg,#3d1a00,#1a0f08)}
-  header h1{font-size:42px;letter-spacing:2px;color:#ffb300}
-  header p{opacity:.8;margin-top:8px}
-  .jar-wrap{text-align:center;padding:20px}
-  .jar{width:180px;height:220px;border:4px solid #fff3;border-radius:20px 20px 40px 40px;margin:0 auto;position:relative;overflow:hidden;background:#0005;display:flex;align-items:flex-end;justify-content:center}
-  .fill{width:100%;background:linear-gradient(#ff5722,#ffb300,#c62828);transition:height .6s;height:5%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#000}
-  .spices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:20px;max-width:700px;margin:auto}
-  .spice{background:#2d1a0e;border:2px solid #ffb30033;border-radius:16px;padding:16px 10px;width:140px;cursor:pointer;text-align:center;transition:.2s}
-  .spice:hover{transform:scale(1.08) rotate(-2deg);background:#ffb300;color:#000}
-  .spice span{font-size:38px;display:block}
-  .spice b{display:block;margin-top:6px}
-  .spice small{opacity:.7}
-  #result{background:#fff;color:#222;max-width:600px;margin:20px auto;padding:24px;border-radius:20px;text-align:center;display:none}
-  #result h2{color:#c62828}
-  #fal{font-style:italic;margin-top:12px;font-size:18px}
-  button{background:#ffb300;border:none;padding:14px 28px;border-radius:99px;font-weight:800;font-size:16px;cursor:pointer;margin-top:10px}
-  button:hover{background:#fff}
-  .confetti{position:fixed;top:-20px;animation:fall 2s linear forwards;z-index:99}
-  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  footer{text-align:center;padding:20px;opacity:.5;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.logo{position:absolute;top:18px;left:18px;font-weight:900;font-size:19px;letter-spacing:2px;text-shadow:0 2px 8px black}
+.logo span{color:#65f59a}
+#speedbox{position:absolute;bottom:25px;right:25px;background:#101820dd;border:1px solid #ffffff35;border-radius:18px;padding:14px 22px;text-align:center;min-width:125px}
+#speed{font-size:44px;font-weight:900;color:#65f59a}
+#unit{font-size:11px;color:#aab7c4;letter-spacing:3px}
+#gear{font-size:14px;margin-top:5px;color:#fff}
+#help{position:absolute;top:20px;right:18px;background:#101820bb;padding:10px 14px;border-radius:10px;font-size:12px;color:#cbd5df}
+#controls{position:absolute;bottom:22px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.group{display:flex;gap:12px;pointer-events:auto}
+.control{width:67px;height:67px;border-radius:18px;border:1px solid #ffffff55;background:#172533dd;color:white;font-size:25px;font-weight:bold;touch-action:none;user-select:none}
+.control:active,.control.active{background:#65b98b;color:#07130c}
+#pedals{display:flex;gap:10px}
+#pedals .control{width:72px;height:82px;font-size:14px}
+#gas{background:#17663cdd}
+#brake{background:#823333dd}
+#reset{position:absolute;top:76px;left:18px;pointer-events:auto;background:#172533dd;color:white;border:1px solid #ffffff55;border-radius:10px;padding:9px 13px}
+@media(min-width:800px){#controls{opacity:.8}.logo{font-size:22px}}
+@media(max-width:600px){#help{display:none}.control{width:59px;height:59px}#pedals .control{width:63px;height:75px}#speedbox{bottom:115px;right:15px;padding:8px 15px}#speed{font-size:35px}}
 </style>
 </head>
 <body>
-
-<header>
-  <div style="font-size:50px">🌶️</div>
-  <h1>YAVUZ BAHARAT</h1>
-  <p>Antakya'dan Gizli Karışım Laboratuvarı<br>3 baharat seç, kaderin belirlensin!</p>
-</header>
-
-<div class="jar-wrap">
-  <div class="jar"><div class="fill" id="fill">%0</div></div>
-  <p id="sayac" style="margin-top:10px">Seçilen: 0 / 3</p>
+<div id="hud">
+ <div class="logo">ARABA <span>SIMULATOR</span></div>
+ <div id="help">WASD / YÖN TUŞLARI<br>R: Aracı sıfırla</div>
+ <button id="reset">↻ Aracı sıfırla</button>
+ <div id="speedbox">
+  <div id="speed">0</div>
+  <div id="unit">KM / H</div>
+  <div id="gear">VİTES: N</div>
+ </div>
+ <div id="controls">
+  <div class="group">
+   <button class="control" data-key="left">◀</button>
+   <button class="control" data-key="right">▶</button>
+  </div>
+  <div id="pedals">
+   <button class="control" data-key="brake">FREN</button>
+   <button class="control" data-key="gas" id="gas">GAZ</button>
+  </div>
+ </div>
 </div>
 
-<div class="spices" id="spices"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-<div style="text-align:center">
-  <button onclick="karistir()">🔥 KARIŞTIR VE FALIMA BAK</button>
-  <br><button onclick="sifirla()" style="background:#fff3;color:#fff">Sıfırla</button>
-</div>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b8d9);
+scene.fog = new THREE.Fog(0x87b8d9, 90, 260);
 
-<div id="result">
-  <h2 id="karisimAdi">...</h2>
-  <p id="aciklama"></p>
-  <p id="fal"></p>
-  <p style="margin-top:15px">📸 Bu karışımı ekran görüntüsü alıp arkadaşına gönder!</p>
-</div>
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
 
-<footer>Hatay • Antakya • Yavuz Baharat - 2026</footer>
+scene.add(new THREE.HemisphereLight(0xffffff,0x64745c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-40,70,35);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
 
-<script>
-const baharatlar = [
-  {ad:"Pul Biber", emoji:"🌶️", guc:25, not:"Ateşli"},
-  {ad:"Kimyon", emoji:"🫘", guc:20, not:"Topraksı"},
-  {ad:"Kekik", emoji:"🌿", guc:15, not:"Dağ kokusu"},
-  {ad:"Sumak", emoji:"🍇", guc:18, not:"Ekşi"},
-  {ad:"İsot", emoji:"🔥", guc:30, not:"Urfa ateşi"},
-  {ad:"Nane", emoji:"🍃", guc:12, not:"Ferahlık"},
-  {ad:"Tarçın", emoji:"🪵", guc:14, not:"Tatlı sır"},
-  {ad:"Zerdeçal", emoji:"✨", guc:16, not:"Altın toz"},
-];
+// Zemin
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(500,500),
+ new THREE.MeshStandardMaterial({color:0x598451})
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
 
-let secilen = [];
-const container = document.getElementById('spices');
+// Yol oluşturma
+function road(x,z,w,d){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),
+ new THREE.MeshStandardMaterial({color:0x30343a}));
+ m.position.set(x,.06,z);m.receiveShadow=true;scene.add(m);
+}
+road(0,0,18,450);
+road(0,0,450,18);
 
-baharatlar.forEach((b,i)=>{
-  const d = document.createElement('div');
-  d.className='spice';
-  d.innerHTML = `<span>${b.emoji}</span><b>${b.ad}</b><small>${b.not} • +%${b.guc} Güç</small>`;
-  d.onclick = ()=>{
-    if(secilen.includes(b)) return alert("Bunu zaten ekledin!");
-    if(secilen.length>=3) return alert("Kavanoz doldu! Önce karıştır.");
-    secilen.push(b);
-    d.style.opacity=.3;
-    guncelle();
-  };
-  container.appendChild(d);
+// Yol çizgileri
+const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+for(let i=-210;i<220;i+=12){
+ let a=new THREE.Mesh(new THREE.BoxGeometry(.18,.025,5),lineMat);
+ a.position.set(0,.13,i);scene.add(a);
+ let b=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.18),lineMat);
+ b.position.set(i,.13,0);scene.add(b);
+}
+
+// Binalar
+const buildingColors=[0xd4c7a8,0x9daebe,0xc6b4a3,0xb7c4ae,0xaaa9b7];
+for(let x=-180;x<=180;x+=30){
+ for(let z=-180;z<=180;z+=30){
+  if(Math.abs(x)<17||Math.abs(z)<17)continue;
+  const h=10+Math.random()*25;
+  const mesh=new THREE.Mesh(
+   new THREE.BoxGeometry(12,h,12),
+   new THREE.MeshStandardMaterial({
+    color:buildingColors[Math.floor(Math.random()*buildingColors.length)]
+   })
+  );
+  mesh.position.set(x,h/2,z);
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  scene.add(mesh);
+
+  // Pencereler
+  for(let y=3;y<h-2;y+=4){
+   for(let side of [-1,1]){
+    const win=new THREE.Mesh(
+     new THREE.BoxGeometry(.15,1.7,1.7),
+     new THREE.MeshStandardMaterial({color:0x7db6ce,emissive:0x172b39})
+    );
+    win.position.set(x+side*6.08,y,z);
+    scene.add(win);
+   }
+  }
+ }
+}
+
+// Ağaçlar
+function tree(x,z){
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.5,3,7),
+  new THREE.MeshStandardMaterial({color:0x795438})
+ );
+ trunk.position.set(x,1.5,z);scene.add(trunk);
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(2.5,6,7),
+  new THREE.MeshStandardMaterial({color:0x287445})
+ );
+ leaves.position.set(x,5,z);scene.add(leaves);
+}
+for(let i=-200;i<=200;i+=12){
+ tree(13,i);tree(-13,i);tree(i,13);tree(i,-13);
+}
+
+// Araba
+const car=new THREE.Group();
+scene.add(car);
+
+function part(parent,geo,color,x,y,z){
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.65}));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+
+part(car,new THREE.BoxGeometry(2.2,.7,4.4),0x18a85b,0,.85,0);
+part(car,new THREE.BoxGeometry(1.85,.85,2.1),0x152c3c,0,1.5,-.15);
+part(car,new THREE.BoxGeometry(1.75,.55,1.9),0x55a5c0,0,1.55,-.15);
+part(car,new THREE.BoxGeometry(2.05,.18,.4),0x11683d,0,1.2,-2);
+part(car,new THREE.BoxGeometry(.5,.18,.12),0xffffff,-.7,1.1,-2.22);
+part(car,new THREE.BoxGeometry(.5,.18,.12),0xffffff,.7,1.1,-2.22);
+
+const wheels=[];
+for(const x of [-1.12,1.12]){
+ for(const z of [-1.35,1.35]){
+  const wheel=part(car,new THREE.CylinderGeometry(.43,.43,.28,16),0x17191d,x,.48,z);
+  wheel.rotation.z=Math.PI/2;
+  wheels.push(wheel);
+ }
+}
+car.position.set(0,0,0);
+
+// Direksiyon ve fizik
+let speed=0;
+let heading=0;
+const keys={};
+const maxSpeed=42;
+const acceleration=20;
+const friction=8;
+const turnSpeed=1.6;
+
+function resetCar(){
+ speed=0;heading=0;
+ car.position.set(0,0,0);
+ car.rotation.y=0;
+}
+document.getElementById('reset').addEventListener('click',resetCar);
+
+window.addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==='r')resetCar();
+});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+document.querySelectorAll('[data-key]').forEach(btn=>{
+ const key=btn.dataset.key;
+ const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active')};
+ const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};
+ btn.addEventListener('pointerdown',down);
+ btn.addEventListener('pointerup',up);
+ btn.addEventListener('pointercancel',up);
+ btn.addEventListener('lostpointercapture',up);
 });
 
-function guncelle(){
-  const toplam = secilen.reduce((a,b)=>a+b.guc,0);
-  document.getElementById('fill').style.height = Math.min(95, 5+toplam)+'%';
-  document.getElementById('fill').innerText = '%'+Math.min(95, 5+toplam);
-  document.getElementById('sayac').innerText = `Seçilen: ${secilen.length} / 3 - ${secilen.map(s=>s.ad).join(', ')}`;
-}
+function held(...names){return names.some(n=>keys[n])}
 
-function karistir(){
-  if(secilen.length<3) return alert("Önce 3 baharat seçmelisin!");
-  const isimler = ["Antakya Efsanesi","Yavuz'un Sırrı","Asi Nehri Ateşi","Künefe Canavarı","Hatay Fırtınası","Dürüm Ustası Karışımı"];
-  const fallar = [
-    "Bu hafta çok güzel bir haber alacaksın, telefonunu sessize alma!",
-    "Biri sana künefe ısmarlayacak. Reddetme.",
-    "Baharatın bol olsun, derdin az olsun.",
-    "Yakında biri 'bu yemek nasıl bu kadar güzel olmuş?' diye soracak. Sırrı söyleme!",
-    "Şansın bu hafta pul biber gibi: yakıcı ama bağımlılık yapıcı."
-  ];
-  document.getElementById('karisimAdi').innerText = isimler[Math.floor(Math.random()*isimler.length)];
-  document.getElementById('aciklama').innerText = `İçinde: ${secilen.map(s=>s.ad).join(' + ')} var. Bu karışım kebaba, çiğ köfteye ve lahmacuna efsane gider.`;
-  document.getElementById('fal').innerText = "🔮 Baharat Falın: " + fallar[Math.floor(Math.random()*fallar.length)];
-  document.getElementById('result').style.display='block';
-  document.getElementById('result').scrollIntoView({behavior:'smooth'});
-  for(let i=0;i<40;i++){
-    const c=document.createElement('div');
-    c.className='confetti'; c.innerText=['🌶️','✨','🔥','🌿'][Math.floor(Math.random()*4)];
-    c.style.left=Math.random()*100+'vw'; c.style.fontSize=(20+Math.random()*20)+'px';
-    document.body.appendChild(c); setTimeout(()=>c.remove(),2500);
-  }
+const clock=new THREE.Clock();
+const cameraTarget=new THREE.Vector3();
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+
+ const gas=held('gas','w','arrowup');
+ const brake=held('brake','s','arrowdown');
+ const left=held('left','a','arrowleft');
+ const right=held('right','d','arrowright');
+
+ if(gas)speed+=acceleration*dt;
+ if(brake)speed-=acceleration*1.4*dt;
+ if(!gas&&!brake){
+  if(speed>0)speed=Math.max(0,speed-friction*dt);
+  if(speed<0)speed=Math.min(0,speed+friction*dt);
+ }
+ speed=THREE.MathUtils.clamp(speed,-13,maxSpeed);
+
+ const steer=(right?1:0)-(left?1:0);
+ const steerFactor=Math.min(Math.abs(speed)/8,1);
+ heading+=steer*turnSpeed*steerFactor*dt*Math.sign(speed||1);
+ car.rotation.y=heading;
+
+ car.position.x-=Math.sin(heading)*speed*dt;
+ car.position.z-=Math.cos(heading)*speed*dt;
+
+ wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
+
+ // Takip kamerası
+ const behind=new THREE.Vector3(
+  Math.sin(heading)*10,
+  6,
+  Math.cos(heading)*10
+ );
+ cameraTarget.copy(car.position).add(behind);
+ camera.position.lerp(cameraTarget,.09);
+ camera.lookAt(car.position.x,car.position.y+1,car.position.z);
+
+ document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);
+ document.getElementById('gear').textContent=
+  'VİTES: '+(speed>1?'D':speed< -1?'R':'N');
+
+ renderer.render(scene,camera);
 }
-function sifirla(){ location.reload(); }
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
