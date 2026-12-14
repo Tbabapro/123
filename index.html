@@ -1,594 +1,452 @@
-
+  
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Göç Destanı | Dijital Tarih Sunumu</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Araba Simulator | Night Drive</title>
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  color:#f5f3ed;
-  background:#101a2d;
+  margin:0;overflow:hidden;background:#080817;color:white;
+  font-family:Arial,sans-serif;touch-action:none
 }
-button{font:inherit;cursor:pointer}
-:root{
-  --gold:#ffd66b;
-  --blue:#78d9ff;
-  --pink:#ff9fc6;
-  --green:#8be5b2;
+canvas{display:block}
+#hud{
+  position:fixed;inset:0;pointer-events:none;
 }
-#progress{
-  position:fixed;top:0;left:0;height:4px;width:0;
-  background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue));
-  z-index:99;
+.top{
+  position:absolute;top:18px;left:20px;
+  background:#101025bb;border:1px solid #8c63ff66;
+  padding:12px 17px;border-radius:13px;
+  box-shadow:0 0 20px #754cff22;
 }
-nav{
-  position:sticky;top:0;z-index:20;
-  display:flex;justify-content:space-between;
-  align-items:center;padding:14px 6%;
-  background:#101a2df0;
-  border-bottom:1px solid #ffffff20;
-  backdrop-filter:blur(12px);
-}
-.logo{font-weight:900;color:var(--gold)}
-nav a{
-  color:#dce6f0;text-decoration:none;
-  margin-left:18px;font-size:13px;
-}
-.hero{
-  min-height:90vh;
+.top b{color:#a98cff;letter-spacing:2px}
+#speedBox{
+  position:absolute;right:22px;bottom:22px;
+  width:145px;height:145px;border-radius:50%;
+  background:linear-gradient(145deg,#17152c,#080817);
+  border:3px solid #8b5cff;
+  box-shadow:0 0 25px #8b5cff55;
   display:flex;flex-direction:column;
-  justify-content:center;align-items:center;
-  text-align:center;padding:60px 20px;
-  overflow:hidden;position:relative;
-  background:
-  radial-gradient(ellipse at 50% 90%,#d47c47 0%,transparent 38%),
-  linear-gradient(150deg,#172d48,#273d5a 50%,#111a2c);
+  align-items:center;justify-content:center;
 }
-.hero:before{
-  content:"";position:absolute;
-  width:600px;height:180px;
-  bottom:0;left:-100px;
-  background:#111b2b;
-  border-radius:50% 50% 0 0;
-  transform:rotate(-8deg);
+#speed{font-size:43px;font-weight:bold}
+.small{font-size:11px;color:#aaa;letter-spacing:2px}
+#gear{color:#b69aff;font-size:17px;margin-top:5px}
+#help{
+  position:absolute;left:20px;bottom:22px;
+  color:#c6c0df;background:#101025bb;
+  padding:10px 13px;border-radius:10px;font-size:12px;
 }
-.hero:after{
-  content:"";position:absolute;
-  width:700px;height:180px;
-  bottom:-30px;right:-200px;
-  background:#18283d;
-  border-radius:50% 50% 0 0;
-  transform:rotate(8deg);
+#mobile{
+  display:none;position:absolute;bottom:22px;left:15px;right:175px;
+  justify-content:space-between;align-items:end;gap:8px;
 }
-.hero>*{position:relative;z-index:1}
-.eyebrow{
-  color:var(--gold);letter-spacing:4px;
-  font-size:12px;font-weight:bold;
+.controls{display:flex;gap:8px}
+.control{
+  pointer-events:auto;border:1px solid #a58aff88;
+  background:#21183dcc;color:white;border-radius:15px;
+  min-width:58px;height:58px;font-size:21px;
+  box-shadow:0 0 15px #8b5cff33;
+  touch-action:none;user-select:none;
 }
-.hero h1{
-  font-size:clamp(48px,10vw,100px);
-  margin:20px 0 10px;
-  text-shadow:0 5px 35px #ffb45b70;
+.control:active{background:#7650cc}
+#message{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:#100f25dd;padding:18px 25px;
+  border:1px solid #9d7aff;border-radius:14px;
+  text-align:center;display:none;
 }
-.hero p{font-size:clamp(16px,3vw,22px);color:#d5e1ef}
-.mountain{font-size:70px;margin:20px}
-.primary{
-  border:0;border-radius:14px;
-  background:var(--gold);color:#18243a;
-  padding:15px 27px;font-weight:bold;
-  box-shadow:0 8px 25px #0004;
-  transition:.2s;
-}
-.primary:hover{transform:translateY(-3px)}
-main{width:min(1050px,92%);margin:auto}
-.section{
-  padding:75px 0;
-  scroll-margin-top:65px;
-}
-.section-title{
-  font-size:clamp(27px,5vw,42px);
-  margin:0 0 12px;
-}
-.section-sub{color:#aebed0;margin-bottom:30px}
-.intro-card,.story-card,.quiz-card{
-  background:linear-gradient(145deg,#21344f,#192940);
-  border:1px solid #ffffff20;
-  border-radius:22px;
-  padding:clamp(20px,4vw,38px);
-  box-shadow:0 15px 45px #0003;
-}
-.story-card{margin:22px 0}
-.story-card p,.intro-card p{
-  line-height:1.9;font-size:17px;
-  color:#e4e9ef;
-}
-.story-card h3{
-  font-size:25px;margin-top:0;
-  color:var(--gold);
-}
-.highlight{color:var(--gold);font-weight:bold}
-.blue{color:var(--blue);font-weight:bold}
-.pink{color:var(--pink);font-weight:bold}
-.green{color:var(--green);font-weight:bold}
-.scene{
-  min-height:190px;
-  display:flex;align-items:center;
-  justify-content:center;
-  gap:20px;flex-wrap:wrap;
-  border-radius:18px;margin-bottom:22px;
-  background:
-    radial-gradient(circle at 50% 100%,#d38a4c55,transparent 65%),
-    linear-gradient(130deg,#344d6c,#17283e);
-  font-size:65px;
-}
-.scene span{filter:drop-shadow(0 8px 10px #0005)}
-.timeline{
-  border-left:3px solid #ffd66b80;
-  margin:30px 0 0 12px;padding-left:25px;
-}
-.event{position:relative;margin:28px 0}
-.event:before{
-  content:"";position:absolute;
-  width:13px;height:13px;border-radius:50%;
-  background:var(--gold);left:-33px;top:6px;
-  box-shadow:0 0 15px #ffd66b;
-}
-.event b{color:var(--gold)}
-.map{
-  padding:25px;border-radius:22px;
-  background:linear-gradient(145deg,#283e55,#17283a);
-  overflow:hidden;
-}
-.map svg{width:100%;height:auto;display:block}
-.map-note{text-align:center;color:#b9c8d8;font-size:13px}
-.map-label{font-size:14px;fill:#fff;font-weight:bold}
-.quiz-card{max-width:750px;margin:auto}
-.quiz-top{
-  display:flex;justify-content:space-between;
-  color:#b9c9d9;font-size:14px;
-}
-.quiz-track{
-  height:8px;background:#ffffff20;
-  border-radius:20px;overflow:hidden;margin:15px 0 25px;
-}
-.quiz-fill{
-  height:100%;width:0;
-  background:linear-gradient(90deg,var(--gold),var(--green));
-  transition:.3s;
-}
-#question{font-size:23px;line-height:1.5}
-.answers{display:grid;gap:12px;margin-top:25px}
-.answer{
-  text-align:left;padding:17px 20px;
-  border-radius:13px;border:1px solid #ffffff25;
-  color:white;background:#2b405e;
-  transition:.2s;
-}
-.answer:hover:not(:disabled){
-  border-color:var(--gold);transform:translateX(4px);
-}
-.answer.correct{background:#1e6249;border-color:var(--green)}
-.answer.wrong{background:#703b4b;border-color:#ff8c9c}
-#feedback{
-  min-height:30px;margin-top:20px;
-  font-weight:bold;
-}
-.quiz-controls{
-  display:flex;justify-content:space-between;
-  gap:12px;margin-top:20px;flex-wrap:wrap;
-}
-.secondary{
-  border:1px solid #ffffff35;
-  background:#2b405e;color:white;
-  padding:13px 20px;border-radius:12px;
-}
-#result{text-align:center;display:none}
-#result .big{font-size:65px}
-#result h3{font-size:30px;color:var(--gold)}
-footer{
-  text-align:center;padding:35px 15px;
-  color:#9eafc2;border-top:1px solid #ffffff18;
-}
-.actions{
-  display:flex;gap:10px;justify-content:center;
-  flex-wrap:wrap;margin:30px 0;
-}
-@media(max-width:650px){
- nav{padding:12px 4%}
- nav a{margin-left:8px;font-size:11px}
- .hero{min-height:80vh}
- .story-card p,.intro-card p{font-size:15px}
- .scene{font-size:48px}
-}
-@media print{
- body{background:white;color:#222}
- nav,#progress,.hero .primary,.actions{display:none}
- .story-card,.intro-card{background:white;color:#222;box-shadow:none}
- .story-card p,.intro-card p{color:#222}
+@media(max-width:700px){
+  #mobile{display:flex}
+  #help{display:none}
+  #speedBox{width:105px;height:105px;right:12px;bottom:12px}
+  #speed{font-size:32px}
+  .top{top:10px;left:10px;font-size:12px}
 }
 </style>
 </head>
-
 <body>
-<div id="progress"></div>
 
-<nav>
-  <div class="logo">⚡ RAM-AZAN PROJE</div>
-  <div>
-    <a href="#hikaye">Hikâye</a>
-    <a href="#harita">Harita</a>
-    <a href="#quiz">Yarışma</a>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="eyebrow">TÜRK TARİHİ • UYGUR TÜRKLERİ</div>
-  <h1>GÖÇ DESTANI</h1>
-  <p>Bir kaya, bir millet ve unutulmaz bir yolculuk...</p>
-  <div class="mountain">🏔️ 🐎 🌄</div>
-  <button class="primary" onclick="startPresentation()">
-    SUNUMA BAŞLA →
-  </button>
-</header>
-
-<main>
-
-<section class="section" id="hikaye">
-  <h2 class="section-title">📜 Büyük Yolculuğun Hikâyesi</h2>
-  <p class="section-sub">Uygur Türklerinin yurtlarından ayrılışını keşfet.</p>
-
-  <div class="intro-card">
-    <div class="scene"><span>🏔️</span><span>🐎</span><span>🌅</span></div>
-    <p>
-      Bugün sizlere Türk tarihinin önemli destanlarından biri olan
-      <span class="highlight">Göç Destanı</span>'nı anlatacağım.
-      Göç Destanı, <span class="highlight">Uygur Türklerine</span>
-      ait bir destandır. Bu destanda Uygurların eski yurtlarından
-      ayrılmak zorunda kalmaları anlatılır. Destanlar, geçmişte
-      yaşanan olayların ve toplumların hayallerinin bir araya
-      gelmesiyle oluşan uzun hikâyelerdir. Bu nedenle destanlarda
-      gerçek olayların yanında olağanüstü olaylar da bulunabilir.
-      Göç Destanı da Türklerin geçmişini, yurt sevgisini ve
-      yaşadıkları zorlukları anlamamıza yardımcı olur.
-    </p>
+<div id="hud">
+  <div class="top">
+    <b>NIGHT DRIVE</b><br>
+    <span style="font-size:11px;color:#aaa">ARABA SIMULATOR V0.1</span>
   </div>
 
-  <div class="story-card">
-    <div class="scene"><span>⛰️</span><span>✨</span></div>
-    <h3>1. Kutlu Dağ'ın Sırrı</h3>
-    <p>
-      Destanın yaygın anlatımına göre Uygur Türklerinin yaşadığı
-      yerde <span class="highlight">Kutlu Dağ</span> adında çok
-      değerli ve kutsal kabul edilen bir kaya bulunuyordu.
-      Uygurlar bu kayaya büyük önem veriyordu. Çünkü bu kayanın
-      ülkelerine bolluk, bereket ve mutluluk getirdiğine
-      inanıyorlardı. Yani Kutlu Dağ, onlar için sıradan bir taş
-      değildi. Ülkelerinin gücünü ve güzel günlerini temsil
-      ediyordu. Uygurların gözünde bu kaya, yurtlarının önemli
-      bir parçasıydı.
-    </p>
+  <div id="help">
+    W A S D / YÖN TUŞLARI: SÜRÜŞ<br>
+    R: ARACI SIFIRLA
   </div>
 
-  <div class="story-card">
-    <div class="scene"><span>🪨</span><span>🏯</span></div>
-    <h3>2. Kayanın Götürülmesi</h3>
-    <p>
-      Bir süre sonra Çinliler, Uygur ülkesindeki bu değerli kayayı
-      istediler. Anlatıma göre Çinliler, Uygur hükümdarından bu
-      kayayı alabilmek için bir anlaşma yaptılar. Sonunda kaya
-      Çinlilere verildi. Ancak Çinliler kayayı olduğu gibi
-      götüremedi. Kayayı ısıtıp üzerine sirke dökerek küçük
-      parçalara ayırdılar ve ülkelerinden çıkardılar.
-      Bu olay, destanın en önemli noktalarından biridir.
-      Çünkü <span class="highlight">Kutlu Dağ'ın götürülmesi</span>
-      ile Uygurların zor günleri başlamış oldu.
-    </p>
+  <div id="speedBox">
+    <div id="speed">0</div>
+    <div class="small">KM/H</div>
+    <div id="gear">N</div>
   </div>
 
-  <div class="story-card">
-    <div class="scene"><span>🌵</span><span>☀️</span><span>🌾</span></div>
-    <h3>3. Zor Günler Başlıyor</h3>
-    <p>
-      Kayanın götürülmesinden sonra ülkede her şey değişmeye
-      başladı. Destanda anlatıldığına göre hayvanlar ve kuşlar
-      bile bu duruma üzülüyordu. Ülkede
-      <span class="blue">kuraklık ve kıtlık</span> başladı.
-      Topraklar eskisi kadar verimli olmadı, insanların yaşamı
-      zorlaştı. Uygurlar, eskiden sahip oldukları bolluğu ve
-      huzuru kaybettiler. Halk, yaşadıkları yerde artık eskisi
-      gibi mutlu olamayacağını düşündü. Çünkü onların inancına
-      göre Kutlu Dağ, ülkenin bereketini ve mutluluğunu koruyan
-      önemli bir simgeydi.
-    </p>
-  </div>
-
-  <div class="story-card">
-    <div class="scene"><span>🐎</span><span>🎒</span><span>👨‍👩‍👧‍👦</span></div>
-    <h3>4. Büyük Göç</h3>
-    <p>
-      Bu kötü olaylardan sonra Uygurlar çok zor bir karar vermek
-      zorunda kaldılar. Yaşadıkları toprakları bırakıp başka bir
-      yere gitmeye karar verdiler. İşte destanın adı da bu olaydan
-      gelir: <span class="highlight">Göç etmek</span>, insanların
-      yaşadıkları yerden ayrılarak başka bir yere yerleşmesidir.
-      Uygurlar da aileleriyle, hayvanlarıyla ve eşyalarıyla
-      birlikte yola çıktılar. Bu yolculuk kolay değildi.
-      Çünkü geride alıştıkları evlerini, topraklarını ve eski
-      yaşamlarını bırakıyorlardı.
-    </p>
-  </div>
-
-  <div class="story-card">
-    <div class="scene"><span>🌄</span><span>🐫</span><span>🏕️</span></div>
-    <h3>5. Yeni Bir Yurt</h3>
-    <p>
-      Destanın bazı anlatımlarında göç sırasında her taraftan
-      <span class="pink">"Göç! Göç!"</span> seslerinin duyulduğu
-      söylenir. Uygurlar bu sesleri bir işaret olarak kabul eder
-      ve yolculuklarına devam ederler. Uzun bir yolculuktan sonra
-      yeni bir yere ulaşırlar. Bu yeni yerde yaşamlarını yeniden
-      kurmaya başlarlar. Bazı anlatımlarda bu yerin adı
-      <span class="highlight">Beşbalık</span> olarak geçer.
-      Böylece Uygurlar yeni bir yurtta hayatlarını sürdürmeye
-      çalışırlar.
-    </p>
-  </div>
-
-  <div class="story-card">
-    <div class="scene"><span>🤝</span><span>🏡</span><span>🌱</span></div>
-    <h3>6. Destanın Bize Anlattıkları</h3>
-    <p>
-      Göç Destanı bize yalnızca bir yerden başka bir yere gitmeyi
-      anlatmaz. Aynı zamanda insanların yurtlarına ne kadar bağlı
-      olduğunu da gösterir. Uygurlar için yaşadıkları topraklar
-      çok değerliydi. Onlar yurtlarını isteyerek bırakmadılar;
-      zor şartlar nedeniyle göç etmek zorunda kaldılar.
-      Bu yüzden destanda
-      <span class="green">yurt sevgisi, birlik ve beraberlik</span>
-      gibi önemli konular öne çıkar. İnsanların zor zamanlarda
-      birlikte hareket etmesi ve yeni bir yerde yeniden hayat
-      kurması da destanın dikkat çeken yönlerindendir.
-    </p>
-    <p>
-      Bu destanın önemli olmasının bir başka nedeni de geçmişteki
-      Türk topluluklarının yaşayışları hakkında bilgi vermesidir.
-      Uygurların doğaya, yaşadıkları toprağa ve kutsal kabul
-      ettikleri değerlere nasıl baktıklarını öğrenebiliriz.
-      Ayrıca destanlar, bir toplumun kültürünü ve geçmişten gelen
-      düşüncelerini gelecek nesillere aktarır. Göç Destanı da
-      Uygur Türklerinin yaşadıkları büyük değişimi anlatan önemli
-      kültür miraslarımızdan biridir.
-    </p>
-    <p>
-      Sonuç olarak <span class="highlight">Göç Destanı</span>,
-      Kutlu Dağ'ın götürülmesiyle başlayan kötü olayları ve
-      Uygur Türklerinin yurtlarından ayrılarak göç etmesini
-      anlatır. Bu destandan çıkarabileceğimiz en önemli düşünce,
-      <span class="green">yurdumuzun ve kültürümüzün değerini
-      bilmemiz gerektiğidir.</span> Ayrıca zor zamanlarda birlik
-      olmak ve umudumuzu kaybetmeden yeni bir başlangıç yapabilmek
-      de çok önemlidir. Beni dinlediğiniz için teşekkür ederim.
-    </p>
-  </div>
-</section>
-
-<section class="section" id="harita">
-  <h2 class="section-title">🗺️ Göç Yolculuğu</h2>
-  <p class="section-sub">
-    Destanda anlatılan göç fikrini temsil eden görsel.
-  </p>
-  <div class="map">
-    <svg viewBox="0 0 700 330" role="img" aria-label="Temsili göç haritası">
-      <path d="M30 240 Q100 100 190 160 T350 130 T510 160 T680 90 L680 310 L30 310Z"
-        fill="#47634f" opacity=".65"/>
-      <path d="M30 240 Q100 100 190 160 T350 130 T510 160 T680 90"
-        fill="none" stroke="#d9bb7b" stroke-width="4" stroke-dasharray="9 9"/>
-      <path d="M150 180 Q300 45 520 155"
-        fill="none" stroke="#ffd66b" stroke-width="4"
-        stroke-dasharray="8 8"/>
-      <circle cx="150" cy="180" r="10" fill="#ff9fc6"/>
-      <circle cx="520" cy="155" r="10" fill="#8be5b2"/>
-      <text x="150" y="210" text-anchor="middle" class="map-label">Eski yurt</text>
-      <text x="520" y="185" text-anchor="middle" class="map-label">Yeni yurt</text>
-      <text x="350" y="95" text-anchor="middle" class="map-label">Göç yolculuğu</text>
-      <text x="350" y="285" text-anchor="middle" fill="#dce6ef" font-size="12">
-        Temsili çizim • Kesin tarihî rota değildir
-      </text>
-      <text x="75" y="65" font-size="35">⛰️</text>
-      <text x="585" y="70" font-size="35">🏕️</text>
-    </svg>
-    <p class="map-note">
-      Bu görsel, destandaki göçü anlatmak için hazırlanmış temsili bir çizimdir.
-    </p>
-  </div>
-</section>
-
-<section class="section" id="quiz">
-  <h2 class="section-title">🧠 Bilgini Test Et!</h2>
-  <p class="section-sub">
-    Bakalım Göç Destanı'nı ne kadar iyi öğrendin?
-  </p>
-
-  <div class="quiz-card">
-    <div id="quizGame">
-      <div class="quiz-top">
-        <span id="questionNumber">SORU 1 / 5</span>
-        <span id="scoreText">⭐ 0 puan</span>
-      </div>
-      <div class="quiz-track">
-        <div class="quiz-fill" id="quizFill"></div>
-      </div>
-      <h3 id="question">Soru burada görünecek.</h3>
-      <div class="answers" id="answers"></div>
-      <div id="feedback"></div>
-      <div class="quiz-controls">
-        <button class="secondary" onclick="restartQuiz()">↻ Baştan başla</button>
-        <button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>
-          Sonraki soru →
-        </button>
-      </div>
+  <div id="mobile">
+    <div class="controls">
+      <button class="control" id="left">◀</button>
+      <button class="control" id="right">▶</button>
     </div>
-
-    <div id="result">
-      <div class="big">🏆</div>
-      <h3>Yarışma Tamamlandı!</h3>
-      <p id="finalScore"></p>
-      <p id="finalMessage"></p>
-      <button class="primary" onclick="restartQuiz()">Tekrar oyna</button>
+    <div class="controls">
+      <button class="control" id="brake">▼</button>
+      <button class="control" id="gas">▲</button>
     </div>
   </div>
-</section>
 
-<section class="section">
-  <div class="intro-card" style="text-align:center">
-    <div style="font-size:55px">🌟</div>
-    <h2 style="color:var(--gold)">Dinlediğiniz için teşekkürler!</h2>
-    <p>
-      Geçmişimizi öğrenmek, kültürümüzü tanımak ve
-      geleceğe taşımak hepimizin görevidir.
-    </p>
-    <b style="color:var(--green)">Hazırlayan: KOMUT REİS ⚡</b>
-  </div>
-</section>
-
-<div class="actions">
-  <button class="primary" onclick="window.print()">🖨️ Yazdır</button>
-  <button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-    ⬆ Başa dön
-  </button>
+  <div id="message"></div>
 </div>
 
-</main>
-
-<footer>
-  RAM-azan destekli sosyal bilgiler projesi
-  <br>Göç Destanı • Uygur Türkleri
-</footer>
-
+<script src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
 <script>
-const questions=[
- {
-  q:"Göç Destanı hangi Türk topluluğuna aittir?",
-  a:["Hunlar","Uygurlar","Göktürkler"],
-  c:1
- },
- {
-  q:"Destanda kutsal kabul edilen kayanın adı nedir?",
-  a:["Kutlu Dağ","Ergenekon","Altın Dağ"],
-  c:0
- },
- {
-  q:"Kutlu Dağ götürüldükten sonra ülkede ne yaşanır?",
-  a:["Büyük bir bayram","Yeni bir savaş","Kuraklık ve kıtlık"],
-  c:2
- },
- {
-  q:"Uygurlar neden göç etmek zorunda kalır?",
-  a:["Ülkelerinde zor şartlar başladığı için","Yeni bir oyun bulmak için","Deniz kenarına gitmek için"],
-  c:0
- },
- {
-  q:"Göç Destanı'nda öne çıkan düşüncelerden biri hangisidir?",
-  a:["Yarışma kazanmak","Yurt sevgisi ve birlik","Deniz ticareti"],
-  c:1
- }
-];
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080817);
+scene.fog = new THREE.FogExp2(0x100d27,0.009);
 
-let current=0;
-let score=0;
-let selected=false;
+const camera = new THREE.PerspectiveCamera(
+  65,window.innerWidth/window.innerHeight,0.1,900
+);
+camera.position.set(0,7,-13);
 
-function loadQuestion(){
- const q=questions[current];
- selected=false;
- document.getElementById("questionNumber").textContent=
-  "SORU "+(current+1)+" / "+questions.length;
- document.getElementById("scoreText").textContent="⭐ "+score+" puan";
- document.getElementById("question").textContent=q.q;
- document.getElementById("feedback").textContent="";
- document.getElementById("nextBtn").disabled=true;
- document.getElementById("nextBtn").textContent=
-  current===questions.length-1?"Sonuçları gör →":"Sonraki soru →";
- document.getElementById("quizFill").style.width=
-  (current/questions.length*100)+"%";
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
 
- const area=document.getElementById("answers");
- area.innerHTML="";
- q.a.forEach((answer,index)=>{
-  const btn=document.createElement("button");
-  btn.className="answer";
-  btn.textContent=String.fromCharCode(65+index)+") "+answer;
-  btn.onclick=()=>chooseAnswer(index,btn);
-  area.appendChild(btn);
- });
-}
+// IŞIKLAR
+scene.add(new THREE.HemisphereLight(0x9999ff,0x171020,2));
 
-function chooseAnswer(index,btn){
- if(selected)return;
- selected=true;
- const q=questions[current];
- const buttons=document.querySelectorAll(".answer");
- buttons.forEach((b,i)=>{
-  b.disabled=true;
-  if(i===q.c)b.classList.add("correct");
- });
- if(index===q.c){
-  score++;
-  document.getElementById("feedback").textContent="✅ Harika! Doğru cevap!";
-  document.getElementById("feedback").style.color="#8be5b2";
- }else{
-  btn.classList.add("wrong");
-  document.getElementById("feedback").textContent=
-   "❌ Bu sefer olmadı. Doğru cevap yeşil renkte!";
-  document.getElementById("feedback").style.color="#ff9fc6";
- }
- document.getElementById("scoreText").textContent="⭐ "+score+" puan";
- document.getElementById("nextBtn").disabled=false;
-}
+const moonLight=new THREE.DirectionalLight(0xaaaaff,2);
+moonLight.position.set(-30,60,-20);
+moonLight.castShadow=true;
+scene.add(moonLight);
 
-function nextQuestion(){
- if(!selected)return;
- current++;
- if(current>=questions.length){
-  document.getElementById("quizGame").style.display="none";
-  document.getElementById("result").style.display="block";
-  document.getElementById("quizFill").style.width="100%";
-  document.getElementById("finalScore").textContent=
-   "5 sorudan "+score+" tanesini doğru cevapladın!";
-  document.getElementById("finalMessage").textContent=
-   score===5?"Mükemmel! Göç Destanı uzmanı oldun!":
-   score>=3?"Çok iyi! Konuyu güzel öğrenmişsin!":
-   "Biraz daha tekrar yaparsan daha da iyi olacaksın!";
- }else{
-  loadQuestion();
- }
-}
+// ZEMİN
+const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(900,900),
+  new THREE.MeshStandardMaterial({color:0x100f20,roughness:0.85})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.08;
+ground.receiveShadow=true;
+scene.add(ground);
 
-function restartQuiz(){
- current=0;
- score=0;
- document.getElementById("quizGame").style.display="block";
- document.getElementById("result").style.display="none";
- loadQuestion();
-}
-
-function startPresentation(){
- document.getElementById("hikaye").scrollIntoView({behavior:"smooth"});
-}
-
-window.addEventListener("scroll",()=>{
- const max=document.documentElement.scrollHeight-innerHeight;
- const percent=max>0?(scrollY/max)*100:0;
- document.getElementById("progress").style.width=percent+"%";
+// YOLLAR
+const roadMat=new THREE.MeshStandardMaterial({
+  color:0x171727,roughness:0.75
 });
 
-loadQuestion();
+function road(x,z,w,d){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.08,d),roadMat);
+  m.position.set(x,0,z);
+  m.receiveShadow=true;
+  scene.add(m);
+}
+road(0,0,18,900);
+road(0,0,900,18);
+
+for(let i=-400;i<=400;i+=36){
+  road(0,i,18,18);
+  road(i,0,18,18);
+}
+
+// YOL ÇİZGİLERİ
+const lineMat=new THREE.MeshBasicMaterial({color:0x8d79c7});
+for(let i=-400;i<=400;i+=12){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,5),
+    lineMat);
+  line.position.set(0,.08,i);
+  scene.add(line);
+
+  const line2=new THREE.Mesh(new THREE.BoxGeometry(5,.035,.13),
+    lineMat);
+  line2.position.set(i,.08,0);
+  scene.add(line2);
+}
+
+// BİNALAR
+const buildingColors=[0x17172e,0x201b37,0x171d35,0x28203e];
+const windowColors=[0x8c6bff,0x3e9eff,0xd68cff,0x63d9ff];
+
+function building(x,z){
+  const h=12+Math.random()*36;
+  const w=9+Math.random()*9;
+  const d=9+Math.random()*9;
+
+  const body=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshStandardMaterial({
+      color:buildingColors[Math.floor(Math.random()*buildingColors.length)],
+      roughness:.8
+    })
+  );
+  body.position.set(x,h/2,z);
+  body.castShadow=true;
+  body.receiveShadow=true;
+  scene.add(body);
+
+  // Pencereler
+  const rows=Math.floor(h/3);
+  const cols=Math.floor(w/2.5);
+  for(let y=0;y<rows;y++){
+    for(let c=0;c<cols;c++){
+      if(Math.random()>.4)continue;
+      const win=new THREE.Mesh(
+        new THREE.BoxGeometry(.75,1.05,.08),
+        new THREE.MeshBasicMaterial({
+          color:windowColors[Math.floor(Math.random()*windowColors.length)]
+        })
+      );
+      win.position.set(
+        x-w/2+1.5+c*2.3,
+        2+y*2.6,
+        z+d/2+.05
+      );
+      scene.add(win);
+    }
+  }
+}
+
+// Şehir blokları
+for(let x=-150;x<=150;x+=36){
+  for(let z=-150;z<=150;z+=36){
+    if(Math.abs(x)<16 || Math.abs(z)<16)continue;
+    building(x,z);
+  }
+}
+
+// SOKAK LAMBALARI
+function lamp(x,z){
+  const pole=new THREE.Mesh(
+    new THREE.CylinderGeometry(.09,.13,7,8),
+    new THREE.MeshStandardMaterial({color:0x38354e})
+  );
+  pole.position.set(x,3.5,z);
+  scene.add(pole);
+
+  const bulb=new THREE.Mesh(
+    new THREE.SphereGeometry(.28,12,12),
+    new THREE.MeshBasicMaterial({color:0xb89aff})
+  );
+  bulb.position.set(x,7,z);
+  scene.add(bulb);
+
+  const light=new THREE.PointLight(0x936bff,18,24);
+  light.position.set(x,6.7,z);
+  scene.add(light);
+}
+
+for(let i=-180;i<=180;i+=24){
+  lamp(11,i);
+  lamp(-11,i);
+  lamp(i,11);
+  lamp(i,-11);
+}
+
+// ARABA
+const car=new THREE.Group();
+scene.add(car);
+
+const bodyMat=new THREE.MeshStandardMaterial({
+  color:0x16a86b,metalness:.65,roughness:.25
+});
+const darkMat=new THREE.MeshStandardMaterial({
+  color:0x101522,metalness:.3,roughness:.2
+});
+
+const body=new THREE.Mesh(
+  new THREE.BoxGeometry(2.3,.75,4.5),bodyMat
+);
+body.position.y=.85;
+body.castShadow=true;
+car.add(body);
+
+const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.7,.85,2.1),
+  new THREE.MeshStandardMaterial({
+    color:0x17283b,metalness:.5,roughness:.15
+  })
+);
+cabin.position.set(0,1.55,-.35);
+car.add(cabin);
+
+// Ön cam görünümü
+const windshield=new THREE.Mesh(
+  new THREE.BoxGeometry(1.55,.55,.06),
+  new THREE.MeshBasicMaterial({color:0x6688aa})
+);
+windshield.position.set(0,1.65,.72);
+windshield.rotation.x=-.25;
+car.add(windshield);
+
+// Tekerlekler
+const wheels=[];
+for(const x of [-1.12,1.12]){
+  for(const z of [-1.45,1.45]){
+    const wheel=new THREE.Mesh(
+      new THREE.CylinderGeometry(.43,.43,.28,20),
+      new THREE.MeshStandardMaterial({color:0x090a10,roughness:.9})
+    );
+    wheel.rotation.z=Math.PI/2;
+    wheel.position.set(x,.48,z);
+    car.add(wheel);
+    wheels.push(wheel);
+  }
+}
+
+// Farlar
+for(const x of [-.75,.75]){
+  const head=new THREE.Mesh(
+    new THREE.BoxGeometry(.55,.2,.08),
+    new THREE.MeshBasicMaterial({color:0xe5f4ff})
+  );
+  head.position.set(x,1.05,2.28);
+  car.add(head);
+
+  const light=new THREE.SpotLight(0xc6dcff,100,55,.45,.5,1);
+  light.position.set(x,1.2,2.3);
+  light.target.position.set(x,0,30);
+  car.add(light);
+  car.add(light.target);
+}
+
+// Arka lambalar
+for(const x of [-.75,.75]){
+  const rear=new THREE.Mesh(
+    new THREE.BoxGeometry(.5,.2,.08),
+    new THREE.MeshBasicMaterial({color:0xff174c})
+  );
+  rear.position.set(x,1.05,-2.28);
+  car.add(rear);
+}
+
+// Başlangıç
+car.position.set(0,0,0);
+
+// SÜRÜŞ SİSTEMİ
+let speed=0;
+let steering=0;
+let heading=0;
+
+const keys={};
+const touch={left:false,right:false,gas:false,brake:false};
+
+window.addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.key.toLowerCase()==="r")resetCar();
+});
+window.addEventListener("keyup",e=>{
+  keys[e.key.toLowerCase()]=false;
+});
+
+function bindButton(id,key){
+  const el=document.getElementById(id);
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    touch[key]=true;
+    el.setPointerCapture(e.pointerId);
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+    el.addEventListener(ev,()=>touch[key]=false);
+  });
+}
+bindButton("left","left");
+bindButton("right","right");
+bindButton("gas","gas");
+bindButton("brake","brake");
+
+function resetCar(){
+  car.position.set(0,0,0);
+  heading=0;
+  speed=0;
+  car.rotation.y=0;
+}
+
+function updateCar(dt){
+  const gas=keys["w"]||keys["arrowup"]||touch.gas;
+  const brake=keys["s"]||keys["arrowdown"]||touch.brake;
+  const left=keys["a"]||keys["arrowleft"]||touch.left;
+  const right=keys["d"]||keys["arrowright"]||touch.right;
+
+  if(gas)speed+=20*dt;
+  else if(brake)speed-=29*dt;
+  else{
+    if(speed>0)speed=Math.max(0,speed-7*dt);
+    if(speed<0)speed=Math.min(0,speed+7*dt);
+  }
+
+  speed=THREE.MathUtils.clamp(speed,-12,42);
+
+  const steeringInput=(right?1:0)-(left?1:0);
+  steering=THREE.MathUtils.damp(steering,steeringInput,7,dt);
+
+  if(Math.abs(speed)>.5){
+    heading-=steering*(speed/42)*1.6*dt;
+  }
+
+  car.rotation.y=heading;
+  car.position.x+=Math.sin(heading)*speed*dt;
+  car.position.z+=Math.cos(heading)*speed*dt;
+
+  // Şehir sınırı
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-180,180);
+  car.position.z=THREE.MathUtils.clamp(car.position.z,-180,180);
+
+  // Tekerlek animasyonu
+  wheels.forEach(w=>w.rotation.x+=speed*dt*1.7);
+
+  document.getElementById("speed").textContent=Math.round(Math.abs(speed)*3.6);
+  document.getElementById("gear").textContent=
+    speed>1?"D":speed< -1?"R":"N";
+}
+
+// KAMERA
+const cameraOffset=new THREE.Vector3(0,6,-12);
+const targetCamera=new THREE.Vector3();
+
+function updateCamera(dt){
+  const offset=cameraOffset.clone().applyAxisAngle(
+    new THREE.Vector3(0,1,0),heading
+  );
+  targetCamera.copy(car.position).add(offset);
+  camera.position.lerp(targetCamera,1-Math.pow(.001,dt));
+
+  const look=new THREE.Vector3(
+    car.position.x,
+    car.position.y+1.5,
+    car.position.z
+  );
+  camera.lookAt(look);
+}
+
+// OYUN DÖNGÜSÜ
+let last=performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt=Math.min((now-last)/1000,.04);
+  last=now;
+
+  updateCar(dt);
+  updateCamera(dt);
+
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+// EKRAN BOYUTU
+window.addEventListener("resize",()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
 </script>
 </body>
 </html>
