@@ -116,6 +116,54 @@ footer{text-align:center;color:#9db0c4;padding:20px;font-size:13px}
  .callout{color:#222}
 }
 </style>
+  <div class="interactive">
+
+<h2>🧠 Mini Bilgi Yarışması</h2>
+<p>Bak bakalım Göç Destanı'nı ne kadar öğrendin!</p>
+
+<div class="question">
+<b>1. Göç Destanı hangi Türk topluluğuna aittir?</b>
+<button class="option" onclick="answer(this,false)">A) Hunlar</button>
+<button class="option" onclick="answer(this,true)">B) Uygurlar</button>
+<button class="option" onclick="answer(this,false)">C) Göktürkler</button>
+<div class="feedback"></div>
+</div>
+
+<div class="question">
+<b>2. Destanda önemli olan kayanın adı nedir?</b>
+<button class="option" onclick="answer(this,false)">A) Ergenekon</button>
+<button class="option" onclick="answer(this,true)">B) Kutlu Dağ</button>
+<button class="option" onclick="answer(this,false)">C) Altın Dağ</button>
+<div class="feedback"></div>
+</div>
+
+<div class="question">
+<b>3. Kutlu Dağ götürüldükten sonra ne yaşanır?</b>
+<button class="option" onclick="answer(this,true)">A) Kuraklık ve kıtlık</button>
+<button class="option" onclick="answer(this,false)">B) Büyük bir bayram</button>
+<button class="option" onclick="answer(this,false)">C) Yeni bir savaş</button>
+<div class="feedback"></div>
+</div>
+
+<p class="score" id="score">Doğru cevap: 0 / 3</p>
+
+<hr style="border-color:#ffffff30;margin:25px 0">
+
+<h2>🔮 Tahmin Et!</h2>
+<p>
+Sence Uygurlar neden yaşadıkları toprakları terk etmek zorunda kaldı?
+</p>
+
+<button class="reveal" onclick="revealAnswer()">
+Cevabı Göster
+</button>
+
+<div class="answer" id="answerBox">
+Kutlu Dağ'ın götürülmesinden sonra ülkede kuraklık
+ve kıtlık başladığına inanıldığı için göç ettiler.
+</div>
+
+</div>
 </head>
 <body>
 
@@ -241,6 +289,56 @@ Beni dinlediğiniz için teşekkür ederim.
   Kutlu Dağ'ın götürülmesi ve Uygurların göç etmesi.
 </div>
 
+  <div class="interactive">
+
+<h2>🧠 Mini Bilgi Yarışması</h2>
+<p>Bak bakalım Göç Destanı'nı ne kadar öğrendin!</p>
+
+<div class="question">
+<b>1. Göç Destanı hangi Türk topluluğuna aittir?</b>
+<button class="option" onclick="answer(this,false)">A) Hunlar</button>
+<button class="option" onclick="answer(this,true)">B) Uygurlar</button>
+<button class="option" onclick="answer(this,false)">C) Göktürkler</button>
+<div class="feedback"></div>
+</div>
+
+<div class="question">
+<b>2. Destanda önemli olan kayanın adı nedir?</b>
+<button class="option" onclick="answer(this,false)">A) Ergenekon</button>
+<button class="option" onclick="answer(this,true)">B) Kutlu Dağ</button>
+<button class="option" onclick="answer(this,false)">C) Altın Dağ</button>
+<div class="feedback"></div>
+</div>
+
+<div class="question">
+<b>3. Kutlu Dağ götürüldükten sonra ne yaşanır?</b>
+<button class="option" onclick="answer(this,true)">A) Kuraklık ve kıtlık</button>
+<button class="option" onclick="answer(this,false)">B) Büyük bir bayram</button>
+<button class="option" onclick="answer(this,false)">C) Yeni bir savaş</button>
+<div class="feedback"></div>
+</div>
+
+<p class="score" id="score">Doğru cevap: 0 / 3</p>
+
+<hr style="border-color:#ffffff30;margin:25px 0">
+
+<h2>🔮 Tahmin Et!</h2>
+<p>
+Sence Uygurlar neden yaşadıkları toprakları terk etmek zorunda kaldı?
+</p>
+
+<button class="reveal" onclick="revealAnswer()">
+Cevabı Göster
+</button>
+
+<div class="answer" id="answerBox">
+Kutlu Dağ'ın götürülmesinden sonra ülkede kuraklık
+ve kıtlık başladığına inanıldığı için göç ettiler.
+</div>
+
+</div>
+
+
 </article>
 
 <div class="actions">
@@ -260,6 +358,46 @@ window.addEventListener("scroll",()=>{
   const percent=max>0?(scrollY/max)*100:0;
   document.getElementById("progress").style.width=percent+"%";
 });
+  let correct = 0;
+let answered = 0;
+
+function answer(btn,isCorrect){
+  const question = btn.parentElement;
+  if(question.dataset.done) return;
+
+  question.dataset.done = "yes";
+  answered++;
+
+  const feedback = question.querySelector(".feedback");
+
+  if(isCorrect){
+    correct++;
+    feedback.textContent = "✅ Doğru cevap!";
+    feedback.style.color = "#83e6b4";
+  }else{
+    feedback.textContent = "❌ Yanlış cevap! Doğru cevabı diğer seçeneklerde bulabilirsin.";
+    feedback.style.color = "#ff9c9c";
+  }
+
+  question.querySelectorAll("button").forEach(b=>{
+    b.disabled = true;
+    b.style.opacity = ".65";
+  });
+
+  document.getElementById("score").textContent =
+    "Doğru cevap: " + correct + " / 3";
+
+  if(answered===3){
+    document.getElementById("score").textContent +=
+      correct===3 ? " 🏆 Mükemmel!" : " 💪 Biraz daha çalış!";
+  }
+}
+
+function revealAnswer(){
+  const box = document.getElementById("answerBox");
+  box.style.display =
+    box.style.display==="block" ? "none" : "block";
+}
 </script>
 </body>
 </html>
