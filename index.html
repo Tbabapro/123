@@ -4,400 +4,591 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Göç Destanı | Dijital Anlatım</title>
+<title>Göç Destanı | Dijital Tarih Sunumu</title>
+
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0;
   font-family:Arial,sans-serif;
-  color:#f7f4ec;
-  background:
-    radial-gradient(circle at 15% 20%,#244c68 0,transparent 35%),
-    radial-gradient(circle at 90% 75%,#58345f 0,transparent 35%),
-    #101a30;
-  line-height:1.85;
+  color:#f5f3ed;
+  background:#101a2d;
+}
+button{font:inherit;cursor:pointer}
+:root{
+  --gold:#ffd66b;
+  --blue:#78d9ff;
+  --pink:#ff9fc6;
+  --green:#8be5b2;
 }
 #progress{
-  position:fixed;top:0;left:0;height:5px;width:0;
-  background:linear-gradient(90deg,#ffe36e,#ff8b58,#65e6c4);
-  z-index:10;
+  position:fixed;top:0;left:0;height:4px;width:0;
+  background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue));
+  z-index:99;
 }
 nav{
-  position:sticky;top:5px;z-index:5;
-  display:flex;justify-content:space-between;align-items:center;
-  padding:13px 6%;
-  background:#101a30eF;
+  position:sticky;top:0;z-index:20;
+  display:flex;justify-content:space-between;
+  align-items:center;padding:14px 6%;
+  background:#101a2df0;
   border-bottom:1px solid #ffffff20;
   backdrop-filter:blur(12px);
 }
-.logo{font-weight:900;color:#ffe36e;letter-spacing:1px}
-nav span{font-size:13px;color:#c5d7e9}
+.logo{font-weight:900;color:var(--gold)}
+nav a{
+  color:#dce6f0;text-decoration:none;
+  margin-left:18px;font-size:13px;
+}
 .hero{
-  min-height:390px;
-  padding:75px 20px 55px;
-  text-align:center;
-  position:relative;
-  overflow:hidden;
+  min-height:90vh;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  text-align:center;padding:60px 20px;
+  overflow:hidden;position:relative;
   background:
-    linear-gradient(180deg,#14243a55,#101a30),
-    radial-gradient(ellipse at 50% 100%,#e58b4b 0,#8e5363 25%,#233b5c 65%,#17243b 100%);
+  radial-gradient(ellipse at 50% 90%,#d47c47 0%,transparent 38%),
+  linear-gradient(150deg,#172d48,#273d5a 50%,#111a2c);
 }
-.hero:before,.hero:after{
-  content:"";position:absolute;bottom:-65px;
-  width:70%;height:170px;border-radius:50%;
-  background:#0d192a;filter:blur(2px);
+.hero:before{
+  content:"";position:absolute;
+  width:600px;height:180px;
+  bottom:0;left:-100px;
+  background:#111b2b;
+  border-radius:50% 50% 0 0;
+  transform:rotate(-8deg);
 }
-.hero:before{left:-15%;transform:rotate(-8deg)}
-.hero:after{right:-15%;background:#17263a;transform:rotate(8deg)}
+.hero:after{
+  content:"";position:absolute;
+  width:700px;height:180px;
+  bottom:-30px;right:-200px;
+  background:#18283d;
+  border-radius:50% 50% 0 0;
+  transform:rotate(8deg);
+}
 .hero>*{position:relative;z-index:1}
-.tag{
-  display:inline-block;padding:7px 16px;border-radius:30px;
-  background:#ffe36e20;border:1px solid #ffe36e80;
-  color:#ffe36e;font-size:13px;font-weight:bold;
+.eyebrow{
+  color:var(--gold);letter-spacing:4px;
+  font-size:12px;font-weight:bold;
 }
-h1{
-  font-size:clamp(42px,8vw,76px);
-  line-height:1.1;margin:20px 0 12px;
-  color:#fff;text-shadow:0 5px 25px #ffad5c70;
+.hero h1{
+  font-size:clamp(48px,10vw,100px);
+  margin:20px 0 10px;
+  text-shadow:0 5px 35px #ffb45b70;
 }
-.subtitle{color:#d9e8f2;font-size:18px}
-.hero .mountain{font-size:55px;margin-top:22px}
-main{width:min(940px,92%);margin:35px auto 70px}
-.article{
-  padding:clamp(22px,5vw,55px);
-  border-radius:25px;
-  background:linear-gradient(145deg,#1d2d49,#17243b);
-  border:1px solid #ffffff25;
-  box-shadow:0 20px 70px #0006;
-  font-size:18px;
-}
-.article p{margin:0 0 22px}
-.article p:last-child{margin-bottom:0}
-mark{
-  background:linear-gradient(transparent 45%,#ffe36e55 45%);
-  color:#ffe889;font-weight:800;padding:0 3px;
-}
-.blue{color:#78d9ff;font-weight:800}
-.pink{color:#ff9cc7;font-weight:800}
-.green{color:#83e6b4;font-weight:800}
-.callout{
-  margin:28px 0 0;padding:17px 20px;
-  border-left:4px solid #ffe36e;
-  border-radius:12px;background:#ffe36e12;
-  color:#ffe9a0;font-size:15px;
-}
-.actions{
-  display:flex;justify-content:center;flex-wrap:wrap;
-  gap:12px;margin:28px 0;
-}
-button{
-  border:0;border-radius:12px;padding:13px 20px;
-  font-size:15px;font-weight:bold;cursor:pointer;
-  color:#152039;background:#ffe36e;
+.hero p{font-size:clamp(16px,3vw,22px);color:#d5e1ef}
+.mountain{font-size:70px;margin:20px}
+.primary{
+  border:0;border-radius:14px;
+  background:var(--gold);color:#18243a;
+  padding:15px 27px;font-weight:bold;
+  box-shadow:0 8px 25px #0004;
   transition:.2s;
 }
-button:hover{transform:translateY(-3px);filter:brightness(1.1)}
-button.secondary{background:#273e5d;color:white;border:1px solid #ffffff30}
-footer{text-align:center;color:#9db0c4;padding:20px;font-size:13px}
-@media(max-width:600px){
+.primary:hover{transform:translateY(-3px)}
+main{width:min(1050px,92%);margin:auto}
+.section{
+  padding:75px 0;
+  scroll-margin-top:65px;
+}
+.section-title{
+  font-size:clamp(27px,5vw,42px);
+  margin:0 0 12px;
+}
+.section-sub{color:#aebed0;margin-bottom:30px}
+.intro-card,.story-card,.quiz-card{
+  background:linear-gradient(145deg,#21344f,#192940);
+  border:1px solid #ffffff20;
+  border-radius:22px;
+  padding:clamp(20px,4vw,38px);
+  box-shadow:0 15px 45px #0003;
+}
+.story-card{margin:22px 0}
+.story-card p,.intro-card p{
+  line-height:1.9;font-size:17px;
+  color:#e4e9ef;
+}
+.story-card h3{
+  font-size:25px;margin-top:0;
+  color:var(--gold);
+}
+.highlight{color:var(--gold);font-weight:bold}
+.blue{color:var(--blue);font-weight:bold}
+.pink{color:var(--pink);font-weight:bold}
+.green{color:var(--green);font-weight:bold}
+.scene{
+  min-height:190px;
+  display:flex;align-items:center;
+  justify-content:center;
+  gap:20px;flex-wrap:wrap;
+  border-radius:18px;margin-bottom:22px;
+  background:
+    radial-gradient(circle at 50% 100%,#d38a4c55,transparent 65%),
+    linear-gradient(130deg,#344d6c,#17283e);
+  font-size:65px;
+}
+.scene span{filter:drop-shadow(0 8px 10px #0005)}
+.timeline{
+  border-left:3px solid #ffd66b80;
+  margin:30px 0 0 12px;padding-left:25px;
+}
+.event{position:relative;margin:28px 0}
+.event:before{
+  content:"";position:absolute;
+  width:13px;height:13px;border-radius:50%;
+  background:var(--gold);left:-33px;top:6px;
+  box-shadow:0 0 15px #ffd66b;
+}
+.event b{color:var(--gold)}
+.map{
+  padding:25px;border-radius:22px;
+  background:linear-gradient(145deg,#283e55,#17283a);
+  overflow:hidden;
+}
+.map svg{width:100%;height:auto;display:block}
+.map-note{text-align:center;color:#b9c8d8;font-size:13px}
+.map-label{font-size:14px;fill:#fff;font-weight:bold}
+.quiz-card{max-width:750px;margin:auto}
+.quiz-top{
+  display:flex;justify-content:space-between;
+  color:#b9c9d9;font-size:14px;
+}
+.quiz-track{
+  height:8px;background:#ffffff20;
+  border-radius:20px;overflow:hidden;margin:15px 0 25px;
+}
+.quiz-fill{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--gold),var(--green));
+  transition:.3s;
+}
+#question{font-size:23px;line-height:1.5}
+.answers{display:grid;gap:12px;margin-top:25px}
+.answer{
+  text-align:left;padding:17px 20px;
+  border-radius:13px;border:1px solid #ffffff25;
+  color:white;background:#2b405e;
+  transition:.2s;
+}
+.answer:hover:not(:disabled){
+  border-color:var(--gold);transform:translateX(4px);
+}
+.answer.correct{background:#1e6249;border-color:var(--green)}
+.answer.wrong{background:#703b4b;border-color:#ff8c9c}
+#feedback{
+  min-height:30px;margin-top:20px;
+  font-weight:bold;
+}
+.quiz-controls{
+  display:flex;justify-content:space-between;
+  gap:12px;margin-top:20px;flex-wrap:wrap;
+}
+.secondary{
+  border:1px solid #ffffff35;
+  background:#2b405e;color:white;
+  padding:13px 20px;border-radius:12px;
+}
+#result{text-align:center;display:none}
+#result .big{font-size:65px}
+#result h3{font-size:30px;color:var(--gold)}
+footer{
+  text-align:center;padding:35px 15px;
+  color:#9eafc2;border-top:1px solid #ffffff18;
+}
+.actions{
+  display:flex;gap:10px;justify-content:center;
+  flex-wrap:wrap;margin:30px 0;
+}
+@media(max-width:650px){
  nav{padding:12px 4%}
- nav span{font-size:11px}
- .hero{min-height:310px;padding-top:55px}
- .article{font-size:16px}
+ nav a{margin-left:8px;font-size:11px}
+ .hero{min-height:80vh}
+ .story-card p,.intro-card p{font-size:15px}
+ .scene{font-size:48px}
 }
 @media print{
  body{background:white;color:#222}
- nav,#progress,.hero,.actions,footer{display:none}
- main{width:100%;margin:0}
- .article{background:white;color:#222;box-shadow:none;border:0;padding:0;font-size:12pt}
- mark{color:#8b5c00;background:#fff0a8}
- .blue,.pink,.green{color:#222}
- .callout{color:#222}
+ nav,#progress,.hero .primary,.actions{display:none}
+ .story-card,.intro-card{background:white;color:#222;box-shadow:none}
+ .story-card p,.intro-card p{color:#222}
 }
 </style>
-  <div class="interactive">
-
-<h2>🧠 Mini Bilgi Yarışması</h2>
-<p>Bak bakalım Göç Destanı'nı ne kadar öğrendin!</p>
-
-<div class="question">
-<b>1. Göç Destanı hangi Türk topluluğuna aittir?</b>
-<button class="option" onclick="answer(this,false)">A) Hunlar</button>
-<button class="option" onclick="answer(this,true)">B) Uygurlar</button>
-<button class="option" onclick="answer(this,false)">C) Göktürkler</button>
-<div class="feedback"></div>
-</div>
-
-<div class="question">
-<b>2. Destanda önemli olan kayanın adı nedir?</b>
-<button class="option" onclick="answer(this,false)">A) Ergenekon</button>
-<button class="option" onclick="answer(this,true)">B) Kutlu Dağ</button>
-<button class="option" onclick="answer(this,false)">C) Altın Dağ</button>
-<div class="feedback"></div>
-</div>
-
-<div class="question">
-<b>3. Kutlu Dağ götürüldükten sonra ne yaşanır?</b>
-<button class="option" onclick="answer(this,true)">A) Kuraklık ve kıtlık</button>
-<button class="option" onclick="answer(this,false)">B) Büyük bir bayram</button>
-<button class="option" onclick="answer(this,false)">C) Yeni bir savaş</button>
-<div class="feedback"></div>
-</div>
-
-<p class="score" id="score">Doğru cevap: 0 / 3</p>
-
-<hr style="border-color:#ffffff30;margin:25px 0">
-
-<h2>🔮 Tahmin Et!</h2>
-<p>
-Sence Uygurlar neden yaşadıkları toprakları terk etmek zorunda kaldı?
-</p>
-
-<button class="reveal" onclick="revealAnswer()">
-Cevabı Göster
-</button>
-
-<div class="answer" id="answerBox">
-Kutlu Dağ'ın götürülmesinden sonra ülkede kuraklık
-ve kıtlık başladığına inanıldığı için göç ettiler.
-</div>
-
-</div>
 </head>
-<body>
 
+<body>
 <div id="progress"></div>
 
 <nav>
   <div class="logo">⚡ RAM-AZAN PROJE</div>
-  <span>6. Sınıf Sosyal Bilgiler</span>
+  <div>
+    <a href="#hikaye">Hikâye</a>
+    <a href="#harita">Harita</a>
+    <a href="#quiz">Yarışma</a>
+  </div>
 </nav>
 
 <header class="hero">
-  <div class="tag">TÜRK DESTANLARI • UYGUR TÜRKLERİ</div>
+  <div class="eyebrow">TÜRK TARİHİ • UYGUR TÜRKLERİ</div>
   <h1>GÖÇ DESTANI</h1>
-  <div class="subtitle">Bir yurdun, bir milletin ve büyük bir yolculuğun hikâyesi</div>
+  <p>Bir kaya, bir millet ve unutulmaz bir yolculuk...</p>
   <div class="mountain">🏔️ 🐎 🌄</div>
+  <button class="primary" onclick="startPresentation()">
+    SUNUMA BAŞLA →
+  </button>
 </header>
 
 <main>
-<article class="article">
 
-<p>
-Bugün sizlere Türk tarihinin önemli destanlarından biri olan
-<mark>Göç Destanı</mark>'nı anlatacağım. Göç Destanı,
-<mark>Uygur Türklerine</mark> ait bir destandır. Bu destanda
-Uygurların eski yurtlarından ayrılmak zorunda kalmaları anlatılır.
-Destanlar, geçmişte yaşanan olayların ve toplumların hayallerinin
-bir araya gelmesiyle oluşan uzun hikâyelerdir. Bu nedenle destanlarda
-gerçek olayların yanında olağanüstü olaylar da bulunabilir.
-Göç Destanı da Türklerin geçmişini, yurt sevgisini ve yaşadıkları
-zorlukları anlamamıza yardımcı olur.
-</p>
+<section class="section" id="hikaye">
+  <h2 class="section-title">📜 Büyük Yolculuğun Hikâyesi</h2>
+  <p class="section-sub">Uygur Türklerinin yurtlarından ayrılışını keşfet.</p>
 
-<p>
-Destanın yaygın anlatımına göre Uygur Türklerinin yaşadığı yerde
-<mark>Kutlu Dağ</mark> adında çok değerli ve kutsal kabul edilen
-bir kaya bulunuyordu. Uygurlar bu kayaya büyük önem veriyordu.
-Çünkü bu kayanın ülkelerine bolluk, bereket ve mutluluk getirdiğine
-inanıyorlardı. Yani Kutlu Dağ, onlar için sıradan bir taş değildi.
-Ülkelerinin gücünü ve güzel günlerini temsil ediyordu.
-Uygurların gözünde bu kaya, yurtlarının önemli bir parçasıydı.
-</p>
+  <div class="intro-card">
+    <div class="scene"><span>🏔️</span><span>🐎</span><span>🌅</span></div>
+    <p>
+      Bugün sizlere Türk tarihinin önemli destanlarından biri olan
+      <span class="highlight">Göç Destanı</span>'nı anlatacağım.
+      Göç Destanı, <span class="highlight">Uygur Türklerine</span>
+      ait bir destandır. Bu destanda Uygurların eski yurtlarından
+      ayrılmak zorunda kalmaları anlatılır. Destanlar, geçmişte
+      yaşanan olayların ve toplumların hayallerinin bir araya
+      gelmesiyle oluşan uzun hikâyelerdir. Bu nedenle destanlarda
+      gerçek olayların yanında olağanüstü olaylar da bulunabilir.
+      Göç Destanı da Türklerin geçmişini, yurt sevgisini ve
+      yaşadıkları zorlukları anlamamıza yardımcı olur.
+    </p>
+  </div>
 
-<p>
-Bir süre sonra Çinliler, Uygur ülkesindeki bu değerli kayayı
-istediler. Anlatıma göre Çinliler, Uygur hükümdarından bu kayayı
-alabilmek için bir anlaşma yaptılar. Sonunda kaya Çinlilere verildi.
-Ancak Çinliler kayayı olduğu gibi götüremedi. Kayayı ısıtıp üzerine
-sirke dökerek küçük parçalara ayırdılar ve ülkelerinden çıkardılar.
-Bu olay, destanın en önemli noktalarından biridir.
-Çünkü <mark>Kutlu Dağ'ın götürülmesi</mark> ile Uygurların
-zor günleri başlamış oldu.
-</p>
+  <div class="story-card">
+    <div class="scene"><span>⛰️</span><span>✨</span></div>
+    <h3>1. Kutlu Dağ'ın Sırrı</h3>
+    <p>
+      Destanın yaygın anlatımına göre Uygur Türklerinin yaşadığı
+      yerde <span class="highlight">Kutlu Dağ</span> adında çok
+      değerli ve kutsal kabul edilen bir kaya bulunuyordu.
+      Uygurlar bu kayaya büyük önem veriyordu. Çünkü bu kayanın
+      ülkelerine bolluk, bereket ve mutluluk getirdiğine
+      inanıyorlardı. Yani Kutlu Dağ, onlar için sıradan bir taş
+      değildi. Ülkelerinin gücünü ve güzel günlerini temsil
+      ediyordu. Uygurların gözünde bu kaya, yurtlarının önemli
+      bir parçasıydı.
+    </p>
+  </div>
 
-<p>
-Kayanın götürülmesinden sonra ülkede her şey değişmeye başladı.
-Destanda anlatıldığına göre hayvanlar ve kuşlar bile bu duruma
-üzülüyordu. Ülkede <span class="blue">kuraklık ve kıtlık</span>
-başladı. Topraklar eskisi kadar verimli olmadı, insanların yaşamı
-zorlaştı. Uygurlar, eskiden sahip oldukları bolluğu ve huzuru
-kaybettiler. Halk, yaşadıkları yerde artık eskisi gibi mutlu
-olamayacağını düşündü. Çünkü onların inancına göre Kutlu Dağ,
-ülkenin bereketini ve mutluluğunu koruyan önemli bir simgeydi.
-</p>
+  <div class="story-card">
+    <div class="scene"><span>🪨</span><span>🏯</span></div>
+    <h3>2. Kayanın Götürülmesi</h3>
+    <p>
+      Bir süre sonra Çinliler, Uygur ülkesindeki bu değerli kayayı
+      istediler. Anlatıma göre Çinliler, Uygur hükümdarından bu
+      kayayı alabilmek için bir anlaşma yaptılar. Sonunda kaya
+      Çinlilere verildi. Ancak Çinliler kayayı olduğu gibi
+      götüremedi. Kayayı ısıtıp üzerine sirke dökerek küçük
+      parçalara ayırdılar ve ülkelerinden çıkardılar.
+      Bu olay, destanın en önemli noktalarından biridir.
+      Çünkü <span class="highlight">Kutlu Dağ'ın götürülmesi</span>
+      ile Uygurların zor günleri başlamış oldu.
+    </p>
+  </div>
 
-<p>
-Bu kötü olaylardan sonra Uygurlar çok zor bir karar vermek
-zorunda kaldılar. Yaşadıkları toprakları bırakıp başka bir yere
-gitmeye karar verdiler. İşte destanın adı da bu olaydan gelir:
-<mark>Göç etmek</mark>, insanların yaşadıkları yerden ayrılarak
-başka bir yere yerleşmesidir. Uygurlar da aileleriyle, hayvanlarıyla
-ve eşyalarıyla birlikte yola çıktılar. Bu yolculuk kolay değildi.
-Çünkü geride alıştıkları evlerini, topraklarını ve eski yaşamlarını
-bırakıyorlardı.
-</p>
+  <div class="story-card">
+    <div class="scene"><span>🌵</span><span>☀️</span><span>🌾</span></div>
+    <h3>3. Zor Günler Başlıyor</h3>
+    <p>
+      Kayanın götürülmesinden sonra ülkede her şey değişmeye
+      başladı. Destanda anlatıldığına göre hayvanlar ve kuşlar
+      bile bu duruma üzülüyordu. Ülkede
+      <span class="blue">kuraklık ve kıtlık</span> başladı.
+      Topraklar eskisi kadar verimli olmadı, insanların yaşamı
+      zorlaştı. Uygurlar, eskiden sahip oldukları bolluğu ve
+      huzuru kaybettiler. Halk, yaşadıkları yerde artık eskisi
+      gibi mutlu olamayacağını düşündü. Çünkü onların inancına
+      göre Kutlu Dağ, ülkenin bereketini ve mutluluğunu koruyan
+      önemli bir simgeydi.
+    </p>
+  </div>
 
-<p>
-Destanın bazı anlatımlarında göç sırasında her taraftan
-<span class="pink">"Göç! Göç!"</span> seslerinin duyulduğu
-söylenir. Uygurlar bu sesleri bir işaret olarak kabul eder ve
-yolculuklarına devam ederler. Uzun bir yolculuktan sonra yeni
-bir yere ulaşırlar. Bu yeni yerde yaşamlarını yeniden kurmaya
-başlarlar. Bazı anlatımlarda bu yerin adı <mark>Beşbalık</mark>
-olarak geçer. Böylece Uygurlar yeni bir yurtta hayatlarını
-sürdürmeye çalışırlar.
-</p>
+  <div class="story-card">
+    <div class="scene"><span>🐎</span><span>🎒</span><span>👨‍👩‍👧‍👦</span></div>
+    <h3>4. Büyük Göç</h3>
+    <p>
+      Bu kötü olaylardan sonra Uygurlar çok zor bir karar vermek
+      zorunda kaldılar. Yaşadıkları toprakları bırakıp başka bir
+      yere gitmeye karar verdiler. İşte destanın adı da bu olaydan
+      gelir: <span class="highlight">Göç etmek</span>, insanların
+      yaşadıkları yerden ayrılarak başka bir yere yerleşmesidir.
+      Uygurlar da aileleriyle, hayvanlarıyla ve eşyalarıyla
+      birlikte yola çıktılar. Bu yolculuk kolay değildi.
+      Çünkü geride alıştıkları evlerini, topraklarını ve eski
+      yaşamlarını bırakıyorlardı.
+    </p>
+  </div>
 
-<p>
-Göç Destanı bize yalnızca bir yerden başka bir yere gitmeyi
-anlatmaz. Aynı zamanda insanların yurtlarına ne kadar bağlı
-olduğunu da gösterir. Uygurlar için yaşadıkları topraklar çok
-değerliydi. Onlar yurtlarını isteyerek bırakmadılar; zor şartlar
-nedeniyle göç etmek zorunda kaldılar. Bu yüzden destanda
-<span class="green">yurt sevgisi, birlik ve beraberlik</span>
-gibi önemli konular öne çıkar. İnsanların zor zamanlarda birlikte
-hareket etmesi ve yeni bir yerde yeniden hayat kurması da
-destanın dikkat çeken yönlerindendir.
-</p>
+  <div class="story-card">
+    <div class="scene"><span>🌄</span><span>🐫</span><span>🏕️</span></div>
+    <h3>5. Yeni Bir Yurt</h3>
+    <p>
+      Destanın bazı anlatımlarında göç sırasında her taraftan
+      <span class="pink">"Göç! Göç!"</span> seslerinin duyulduğu
+      söylenir. Uygurlar bu sesleri bir işaret olarak kabul eder
+      ve yolculuklarına devam ederler. Uzun bir yolculuktan sonra
+      yeni bir yere ulaşırlar. Bu yeni yerde yaşamlarını yeniden
+      kurmaya başlarlar. Bazı anlatımlarda bu yerin adı
+      <span class="highlight">Beşbalık</span> olarak geçer.
+      Böylece Uygurlar yeni bir yurtta hayatlarını sürdürmeye
+      çalışırlar.
+    </p>
+  </div>
 
-<p>
-Bu destanın önemli olmasının bir başka nedeni de geçmişteki
-Türk topluluklarının yaşayışları hakkında bilgi vermesidir.
-Uygurların doğaya, yaşadıkları toprağa ve kutsal kabul ettikleri
-değerlere nasıl baktıklarını öğrenebiliriz. Ayrıca destanlar,
-bir toplumun kültürünü ve geçmişten gelen düşüncelerini
-gelecek nesillere aktarır. Göç Destanı da Uygur Türklerinin
-yaşadıkları büyük değişimi anlatan önemli kültür miraslarımızdan
-biridir.
-</p>
+  <div class="story-card">
+    <div class="scene"><span>🤝</span><span>🏡</span><span>🌱</span></div>
+    <h3>6. Destanın Bize Anlattıkları</h3>
+    <p>
+      Göç Destanı bize yalnızca bir yerden başka bir yere gitmeyi
+      anlatmaz. Aynı zamanda insanların yurtlarına ne kadar bağlı
+      olduğunu da gösterir. Uygurlar için yaşadıkları topraklar
+      çok değerliydi. Onlar yurtlarını isteyerek bırakmadılar;
+      zor şartlar nedeniyle göç etmek zorunda kaldılar.
+      Bu yüzden destanda
+      <span class="green">yurt sevgisi, birlik ve beraberlik</span>
+      gibi önemli konular öne çıkar. İnsanların zor zamanlarda
+      birlikte hareket etmesi ve yeni bir yerde yeniden hayat
+      kurması da destanın dikkat çeken yönlerindendir.
+    </p>
+    <p>
+      Bu destanın önemli olmasının bir başka nedeni de geçmişteki
+      Türk topluluklarının yaşayışları hakkında bilgi vermesidir.
+      Uygurların doğaya, yaşadıkları toprağa ve kutsal kabul
+      ettikleri değerlere nasıl baktıklarını öğrenebiliriz.
+      Ayrıca destanlar, bir toplumun kültürünü ve geçmişten gelen
+      düşüncelerini gelecek nesillere aktarır. Göç Destanı da
+      Uygur Türklerinin yaşadıkları büyük değişimi anlatan önemli
+      kültür miraslarımızdan biridir.
+    </p>
+    <p>
+      Sonuç olarak <span class="highlight">Göç Destanı</span>,
+      Kutlu Dağ'ın götürülmesiyle başlayan kötü olayları ve
+      Uygur Türklerinin yurtlarından ayrılarak göç etmesini
+      anlatır. Bu destandan çıkarabileceğimiz en önemli düşünce,
+      <span class="green">yurdumuzun ve kültürümüzün değerini
+      bilmemiz gerektiğidir.</span> Ayrıca zor zamanlarda birlik
+      olmak ve umudumuzu kaybetmeden yeni bir başlangıç yapabilmek
+      de çok önemlidir. Beni dinlediğiniz için teşekkür ederim.
+    </p>
+  </div>
+</section>
 
-<p>
-Sonuç olarak <mark>Göç Destanı</mark>, Kutlu Dağ'ın
-götürülmesiyle başlayan kötü olayları ve Uygur Türklerinin
-yurtlarından ayrılarak göç etmesini anlatır. Bu destandan
-çıkarabileceğimiz en önemli düşünce, <span class="green">
-yurdumuzun ve kültürümüzün değerini bilmemiz gerektiğidir.</span>
-Ayrıca zor zamanlarda birlik olmak ve umudumuzu kaybetmeden
-yeni bir başlangıç yapabilmek de çok önemlidir.
-Beni dinlediğiniz için teşekkür ederim.
-</p>
+<section class="section" id="harita">
+  <h2 class="section-title">🗺️ Göç Yolculuğu</h2>
+  <p class="section-sub">
+    Destanda anlatılan göç fikrini temsil eden görsel.
+  </p>
+  <div class="map">
+    <svg viewBox="0 0 700 330" role="img" aria-label="Temsili göç haritası">
+      <path d="M30 240 Q100 100 190 160 T350 130 T510 160 T680 90 L680 310 L30 310Z"
+        fill="#47634f" opacity=".65"/>
+      <path d="M30 240 Q100 100 190 160 T350 130 T510 160 T680 90"
+        fill="none" stroke="#d9bb7b" stroke-width="4" stroke-dasharray="9 9"/>
+      <path d="M150 180 Q300 45 520 155"
+        fill="none" stroke="#ffd66b" stroke-width="4"
+        stroke-dasharray="8 8"/>
+      <circle cx="150" cy="180" r="10" fill="#ff9fc6"/>
+      <circle cx="520" cy="155" r="10" fill="#8be5b2"/>
+      <text x="150" y="210" text-anchor="middle" class="map-label">Eski yurt</text>
+      <text x="520" y="185" text-anchor="middle" class="map-label">Yeni yurt</text>
+      <text x="350" y="95" text-anchor="middle" class="map-label">Göç yolculuğu</text>
+      <text x="350" y="285" text-anchor="middle" fill="#dce6ef" font-size="12">
+        Temsili çizim • Kesin tarihî rota değildir
+      </text>
+      <text x="75" y="65" font-size="35">⛰️</text>
+      <text x="585" y="70" font-size="35">🏕️</text>
+    </svg>
+    <p class="map-note">
+      Bu görsel, destandaki göçü anlatmak için hazırlanmış temsili bir çizimdir.
+    </p>
+  </div>
+</section>
 
-<div class="callout">
-  ⭐ <b>Unutma:</b> En önemli üç bilgi: Uygur Türkleri,
-  Kutlu Dağ'ın götürülmesi ve Uygurların göç etmesi.
-</div>
+<section class="section" id="quiz">
+  <h2 class="section-title">🧠 Bilgini Test Et!</h2>
+  <p class="section-sub">
+    Bakalım Göç Destanı'nı ne kadar iyi öğrendin?
+  </p>
 
-  <div class="interactive">
+  <div class="quiz-card">
+    <div id="quizGame">
+      <div class="quiz-top">
+        <span id="questionNumber">SORU 1 / 5</span>
+        <span id="scoreText">⭐ 0 puan</span>
+      </div>
+      <div class="quiz-track">
+        <div class="quiz-fill" id="quizFill"></div>
+      </div>
+      <h3 id="question">Soru burada görünecek.</h3>
+      <div class="answers" id="answers"></div>
+      <div id="feedback"></div>
+      <div class="quiz-controls">
+        <button class="secondary" onclick="restartQuiz()">↻ Baştan başla</button>
+        <button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>
+          Sonraki soru →
+        </button>
+      </div>
+    </div>
 
-<h2>🧠 Mini Bilgi Yarışması</h2>
-<p>Bak bakalım Göç Destanı'nı ne kadar öğrendin!</p>
+    <div id="result">
+      <div class="big">🏆</div>
+      <h3>Yarışma Tamamlandı!</h3>
+      <p id="finalScore"></p>
+      <p id="finalMessage"></p>
+      <button class="primary" onclick="restartQuiz()">Tekrar oyna</button>
+    </div>
+  </div>
+</section>
 
-<div class="question">
-<b>1. Göç Destanı hangi Türk topluluğuna aittir?</b>
-<button class="option" onclick="answer(this,false)">A) Hunlar</button>
-<button class="option" onclick="answer(this,true)">B) Uygurlar</button>
-<button class="option" onclick="answer(this,false)">C) Göktürkler</button>
-<div class="feedback"></div>
-</div>
-
-<div class="question">
-<b>2. Destanda önemli olan kayanın adı nedir?</b>
-<button class="option" onclick="answer(this,false)">A) Ergenekon</button>
-<button class="option" onclick="answer(this,true)">B) Kutlu Dağ</button>
-<button class="option" onclick="answer(this,false)">C) Altın Dağ</button>
-<div class="feedback"></div>
-</div>
-
-<div class="question">
-<b>3. Kutlu Dağ götürüldükten sonra ne yaşanır?</b>
-<button class="option" onclick="answer(this,true)">A) Kuraklık ve kıtlık</button>
-<button class="option" onclick="answer(this,false)">B) Büyük bir bayram</button>
-<button class="option" onclick="answer(this,false)">C) Yeni bir savaş</button>
-<div class="feedback"></div>
-</div>
-
-<p class="score" id="score">Doğru cevap: 0 / 3</p>
-
-<hr style="border-color:#ffffff30;margin:25px 0">
-
-<h2>🔮 Tahmin Et!</h2>
-<p>
-Sence Uygurlar neden yaşadıkları toprakları terk etmek zorunda kaldı?
-</p>
-
-<button class="reveal" onclick="revealAnswer()">
-Cevabı Göster
-</button>
-
-<div class="answer" id="answerBox">
-Kutlu Dağ'ın götürülmesinden sonra ülkede kuraklık
-ve kıtlık başladığına inanıldığı için göç ettiler.
-</div>
-
-</div>
-
-
-</article>
+<section class="section">
+  <div class="intro-card" style="text-align:center">
+    <div style="font-size:55px">🌟</div>
+    <h2 style="color:var(--gold)">Dinlediğiniz için teşekkürler!</h2>
+    <p>
+      Geçmişimizi öğrenmek, kültürümüzü tanımak ve
+      geleceğe taşımak hepimizin görevidir.
+    </p>
+    <b style="color:var(--green)">Hazırlayan: KOMUT REİS ⚡</b>
+  </div>
+</section>
 
 <div class="actions">
-  <button onclick="window.print()">🖨️ Yazdır</button>
-  <button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Başa dön</button>
+  <button class="primary" onclick="window.print()">🖨️ Yazdır</button>
+  <button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    ⬆ Başa dön
+  </button>
 </div>
+
 </main>
 
 <footer>
-  Hazırlayan: KOMUT REİS ⚡
-  <br>RAM-azan destekli sosyal bilgiler projesi
+  RAM-azan destekli sosyal bilgiler projesi
+  <br>Göç Destanı • Uygur Türkleri
 </footer>
 
 <script>
+const questions=[
+ {
+  q:"Göç Destanı hangi Türk topluluğuna aittir?",
+  a:["Hunlar","Uygurlar","Göktürkler"],
+  c:1
+ },
+ {
+  q:"Destanda kutsal kabul edilen kayanın adı nedir?",
+  a:["Kutlu Dağ","Ergenekon","Altın Dağ"],
+  c:0
+ },
+ {
+  q:"Kutlu Dağ götürüldükten sonra ülkede ne yaşanır?",
+  a:["Büyük bir bayram","Yeni bir savaş","Kuraklık ve kıtlık"],
+  c:2
+ },
+ {
+  q:"Uygurlar neden göç etmek zorunda kalır?",
+  a:["Ülkelerinde zor şartlar başladığı için","Yeni bir oyun bulmak için","Deniz kenarına gitmek için"],
+  c:0
+ },
+ {
+  q:"Göç Destanı'nda öne çıkan düşüncelerden biri hangisidir?",
+  a:["Yarışma kazanmak","Yurt sevgisi ve birlik","Deniz ticareti"],
+  c:1
+ }
+];
+
+let current=0;
+let score=0;
+let selected=false;
+
+function loadQuestion(){
+ const q=questions[current];
+ selected=false;
+ document.getElementById("questionNumber").textContent=
+  "SORU "+(current+1)+" / "+questions.length;
+ document.getElementById("scoreText").textContent="⭐ "+score+" puan";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextBtn").disabled=true;
+ document.getElementById("nextBtn").textContent=
+  current===questions.length-1?"Sonuçları gör →":"Sonraki soru →";
+ document.getElementById("quizFill").style.width=
+  (current/questions.length*100)+"%";
+
+ const area=document.getElementById("answers");
+ area.innerHTML="";
+ q.a.forEach((answer,index)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=String.fromCharCode(65+index)+") "+answer;
+  btn.onclick=()=>chooseAnswer(index,btn);
+  area.appendChild(btn);
+ });
+}
+
+function chooseAnswer(index,btn){
+ if(selected)return;
+ selected=true;
+ const q=questions[current];
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.c)b.classList.add("correct");
+ });
+ if(index===q.c){
+  score++;
+  document.getElementById("feedback").textContent="✅ Harika! Doğru cevap!";
+  document.getElementById("feedback").style.color="#8be5b2";
+ }else{
+  btn.classList.add("wrong");
+  document.getElementById("feedback").textContent=
+   "❌ Bu sefer olmadı. Doğru cevap yeşil renkte!";
+  document.getElementById("feedback").style.color="#ff9fc6";
+ }
+ document.getElementById("scoreText").textContent="⭐ "+score+" puan";
+ document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+ if(!selected)return;
+ current++;
+ if(current>=questions.length){
+  document.getElementById("quizGame").style.display="none";
+  document.getElementById("result").style.display="block";
+  document.getElementById("quizFill").style.width="100%";
+  document.getElementById("finalScore").textContent=
+   "5 sorudan "+score+" tanesini doğru cevapladın!";
+  document.getElementById("finalMessage").textContent=
+   score===5?"Mükemmel! Göç Destanı uzmanı oldun!":
+   score>=3?"Çok iyi! Konuyu güzel öğrenmişsin!":
+   "Biraz daha tekrar yaparsan daha da iyi olacaksın!";
+ }else{
+  loadQuestion();
+ }
+}
+
+function restartQuiz(){
+ current=0;
+ score=0;
+ document.getElementById("quizGame").style.display="block";
+ document.getElementById("result").style.display="none";
+ loadQuestion();
+}
+
+function startPresentation(){
+ document.getElementById("hikaye").scrollIntoView({behavior:"smooth"});
+}
+
 window.addEventListener("scroll",()=>{
-  const max=document.documentElement.scrollHeight-innerHeight;
-  const percent=max>0?(scrollY/max)*100:0;
-  document.getElementById("progress").style.width=percent+"%";
+ const max=document.documentElement.scrollHeight-innerHeight;
+ const percent=max>0?(scrollY/max)*100:0;
+ document.getElementById("progress").style.width=percent+"%";
 });
-  let correct = 0;
-let answered = 0;
 
-function answer(btn,isCorrect){
-  const question = btn.parentElement;
-  if(question.dataset.done) return;
-
-  question.dataset.done = "yes";
-  answered++;
-
-  const feedback = question.querySelector(".feedback");
-
-  if(isCorrect){
-    correct++;
-    feedback.textContent = "✅ Doğru cevap!";
-    feedback.style.color = "#83e6b4";
-  }else{
-    feedback.textContent = "❌ Yanlış cevap! Doğru cevabı diğer seçeneklerde bulabilirsin.";
-    feedback.style.color = "#ff9c9c";
-  }
-
-  question.querySelectorAll("button").forEach(b=>{
-    b.disabled = true;
-    b.style.opacity = ".65";
-  });
-
-  document.getElementById("score").textContent =
-    "Doğru cevap: " + correct + " / 3";
-
-  if(answered===3){
-    document.getElementById("score").textContent +=
-      correct===3 ? " 🏆 Mükemmel!" : " 💪 Biraz daha çalış!";
-  }
-}
-
-function revealAnswer(){
-  const box = document.getElementById("answerBox");
-  box.style.display =
-    box.style.display==="block" ? "none" : "block";
-}
+loadQuestion();
 </script>
 </body>
 </html>
