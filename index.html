@@ -1,149 +1,265 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Göç Destanı</title>
+<title>Göç Destanı | Dijital Anlatım</title>
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   font-family:Arial,sans-serif;
-  background:#f2f7ff;
-  color:#243047;
-  line-height:1.65;
+  color:#f7f4ec;
+  background:
+    radial-gradient(circle at 15% 20%,#244c68 0,transparent 35%),
+    radial-gradient(circle at 90% 75%,#58345f 0,transparent 35%),
+    #101a30;
+  line-height:1.85;
 }
-header{
+#progress{
+  position:fixed;top:0;left:0;height:5px;width:0;
+  background:linear-gradient(90deg,#ffe36e,#ff8b58,#65e6c4);
+  z-index:10;
+}
+nav{
+  position:sticky;top:5px;z-index:5;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 6%;
+  background:#101a30eF;
+  border-bottom:1px solid #ffffff20;
+  backdrop-filter:blur(12px);
+}
+.logo{font-weight:900;color:#ffe36e;letter-spacing:1px}
+nav span{font-size:13px;color:#c5d7e9}
+.hero{
+  min-height:390px;
+  padding:75px 20px 55px;
   text-align:center;
-  padding:55px 20px;
-  color:white;
-  background:linear-gradient(135deg,#176b87,#36a6a0,#70c1a5);
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,#14243a55,#101a30),
+    radial-gradient(ellipse at 50% 100%,#e58b4b 0,#8e5363 25%,#233b5c 65%,#17243b 100%);
 }
-header h1{font-size:42px;margin:0}
-header p{font-size:18px;margin:8px 0}
-main{max-width:850px;margin:25px auto;padding:0 16px}
-section{
-  background:white;
-  padding:22px;
-  margin:20px 0;
-  border-radius:16px;
-  box-shadow:0 5px 18px #24304712;
-  border-left:7px solid #36a6a0;
+.hero:before,.hero:after{
+  content:"";position:absolute;bottom:-65px;
+  width:70%;height:170px;border-radius:50%;
+  background:#0d192a;filter:blur(2px);
 }
-h2{margin-top:0;color:#176b87}
-.important{
-  background:#fff3cf;
-  border-left-color:#f2b632;
+.hero:before{left:-15%;transform:rotate(-8deg)}
+.hero:after{right:-15%;background:#17263a;transform:rotate(8deg)}
+.hero>*{position:relative;z-index:1}
+.tag{
+  display:inline-block;padding:7px 16px;border-radius:30px;
+  background:#ffe36e20;border:1px solid #ffe36e80;
+  color:#ffe36e;font-size:13px;font-weight:bold;
 }
-.highlight{
-  color:#b65b00;
-  font-weight:bold;
+h1{
+  font-size:clamp(42px,8vw,76px);
+  line-height:1.1;margin:20px 0 12px;
+  color:#fff;text-shadow:0 5px 25px #ffad5c70;
 }
-.note{
-  background:#e7f5ff;
-  padding:12px 15px;
-  border-radius:10px;
+.subtitle{color:#d9e8f2;font-size:18px}
+.hero .mountain{font-size:55px;margin-top:22px}
+main{width:min(940px,92%);margin:35px auto 70px}
+.article{
+  padding:clamp(22px,5vw,55px);
+  border-radius:25px;
+  background:linear-gradient(145deg,#1d2d49,#17243b);
+  border:1px solid #ffffff25;
+  box-shadow:0 20px 70px #0006;
+  font-size:18px;
+}
+.article p{margin:0 0 22px}
+.article p:last-child{margin-bottom:0}
+mark{
+  background:linear-gradient(transparent 45%,#ffe36e55 45%);
+  color:#ffe889;font-weight:800;padding:0 3px;
+}
+.blue{color:#78d9ff;font-weight:800}
+.pink{color:#ff9cc7;font-weight:800}
+.green{color:#83e6b4;font-weight:800}
+.callout{
+  margin:28px 0 0;padding:17px 20px;
+  border-left:4px solid #ffe36e;
+  border-radius:12px;background:#ffe36e12;
+  color:#ffe9a0;font-size:15px;
+}
+.actions{
+  display:flex;justify-content:center;flex-wrap:wrap;
+  gap:12px;margin:28px 0;
 }
 button{
-  border:0;
-  border-radius:10px;
-  padding:12px 18px;
-  background:#176b87;
-  color:white;
-  font-size:16px;
-  cursor:pointer;
-  margin:5px;
+  border:0;border-radius:12px;padding:13px 20px;
+  font-size:15px;font-weight:bold;cursor:pointer;
+  color:#152039;background:#ffe36e;
+  transition:.2s;
 }
-button:hover{background:#104c63}
-.controls{text-align:center;margin:25px 0}
-footer{
-  text-align:center;
-  padding:25px;
-  color:#607080;
+button:hover{transform:translateY(-3px);filter:brightness(1.1)}
+button.secondary{background:#273e5d;color:white;border:1px solid #ffffff30}
+footer{text-align:center;color:#9db0c4;padding:20px;font-size:13px}
+@media(max-width:600px){
+ nav{padding:12px 4%}
+ nav span{font-size:11px}
+ .hero{min-height:310px;padding-top:55px}
+ .article{font-size:16px}
+}
+@media print{
+ body{background:white;color:#222}
+ nav,#progress,.hero,.actions,footer{display:none}
+ main{width:100%;margin:0}
+ .article{background:white;color:#222;box-shadow:none;border:0;padding:0;font-size:12pt}
+ mark{color:#8b5c00;background:#fff0a8}
+ .blue,.pink,.green{color:#222}
+ .callout{color:#222}
 }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🏔️ GÖÇ DESTANI</h1>
-  <p>Türklerin önemli destanlarından biri</p>
-  <p>6. Sınıf Sosyal Bilgiler</p>
+<div id="progress"></div>
+
+<nav>
+  <div class="logo">⚡ RAM-AZAN PROJE</div>
+  <span>6. Sınıf Sosyal Bilgiler</span>
+</nav>
+
+<header class="hero">
+  <div class="tag">TÜRK DESTANLARI • UYGUR TÜRKLERİ</div>
+  <h1>GÖÇ DESTANI</h1>
+  <div class="subtitle">Bir yurdun, bir milletin ve büyük bir yolculuğun hikâyesi</div>
+  <div class="mountain">🏔️ 🐎 🌄</div>
 </header>
 
 <main>
+<article class="article">
 
-<section>
-  <h2>📌 1. Göç Destanı Nedir?</h2>
-  <p>
-    Göç Destanı, <span class="highlight">Uygur Türklerine</span> ait
-    önemli bir destandır. Bu destanda Uygur Türklerinin
-    yurtlarından ayrılması anlatılır.
-  </p>
-</section>
+<p>
+Bugün sizlere Türk tarihinin önemli destanlarından biri olan
+<mark>Göç Destanı</mark>'nı anlatacağım. Göç Destanı,
+<mark>Uygur Türklerine</mark> ait bir destandır. Bu destanda
+Uygurların eski yurtlarından ayrılmak zorunda kalmaları anlatılır.
+Destanlar, geçmişte yaşanan olayların ve toplumların hayallerinin
+bir araya gelmesiyle oluşan uzun hikâyelerdir. Bu nedenle destanlarda
+gerçek olayların yanında olağanüstü olaylar da bulunabilir.
+Göç Destanı da Türklerin geçmişini, yurt sevgisini ve yaşadıkları
+zorlukları anlamamıza yardımcı olur.
+</p>
 
-<section>
-  <h2>🌍 2. Olay Nerede Geçiyor?</h2>
-  <p>
-    Destan, Uygur Türklerinin yaşadığı ülkede geçer.
-    Uygurların çok değer verdiği <span class="highlight">Kutlu Dağ</span>
-    adlı bir kaya vardır.
-  </p>
-</section>
+<p>
+Destanın yaygın anlatımına göre Uygur Türklerinin yaşadığı yerde
+<mark>Kutlu Dağ</mark> adında çok değerli ve kutsal kabul edilen
+bir kaya bulunuyordu. Uygurlar bu kayaya büyük önem veriyordu.
+Çünkü bu kayanın ülkelerine bolluk, bereket ve mutluluk getirdiğine
+inanıyorlardı. Yani Kutlu Dağ, onlar için sıradan bir taş değildi.
+Ülkelerinin gücünü ve güzel günlerini temsil ediyordu.
+Uygurların gözünde bu kaya, yurtlarının önemli bir parçasıydı.
+</p>
 
-<section class="important">
-  <h2>🪨 3. Kutlu Dağ Olayı</h2>
-  <p>
-    Çinliler, Uygur hükümdarından Kutlu Dağ adlı kayayı ister.
-    Hükümdar bu kayayı Çinlilere verir.
-  </p>
-  <p>
-    Çinliler kayayı parçalayarak götürür.
-    Bundan sonra ülkede kuraklık ve kıtlık başlar.
-  </p>
-  <p class="highlight">Önemli: Kutlu Dağ'ın götürülmesi felaketlerin başlangıcı olur.</p>
-</section>
+<p>
+Bir süre sonra Çinliler, Uygur ülkesindeki bu değerli kayayı
+istediler. Anlatıma göre Çinliler, Uygur hükümdarından bu kayayı
+alabilmek için bir anlaşma yaptılar. Sonunda kaya Çinlilere verildi.
+Ancak Çinliler kayayı olduğu gibi götüremedi. Kayayı ısıtıp üzerine
+sirke dökerek küçük parçalara ayırdılar ve ülkelerinden çıkardılar.
+Bu olay, destanın en önemli noktalarından biridir.
+Çünkü <mark>Kutlu Dağ'ın götürülmesi</mark> ile Uygurların
+zor günleri başlamış oldu.
+</p>
 
-<section>
-  <h2>🐎 4. Uygurların Göç Etmesi</h2>
-  <p>
-    Ülkede yaşamak zorlaşır. Hayvanlar ve insanlar zor durumda kalır.
-    Uygurlar başka bir yere gitmeye karar verir.
-  </p>
-  <p>
-    Halkın göç sırasında <span class="highlight">"Göç! Göç!"</span>
-    diye seslendiği anlatılır.
-  </p>
-</section>
+<p>
+Kayanın götürülmesinden sonra ülkede her şey değişmeye başladı.
+Destanda anlatıldığına göre hayvanlar ve kuşlar bile bu duruma
+üzülüyordu. Ülkede <span class="blue">kuraklık ve kıtlık</span>
+başladı. Topraklar eskisi kadar verimli olmadı, insanların yaşamı
+zorlaştı. Uygurlar, eskiden sahip oldukları bolluğu ve huzuru
+kaybettiler. Halk, yaşadıkları yerde artık eskisi gibi mutlu
+olamayacağını düşündü. Çünkü onların inancına göre Kutlu Dağ,
+ülkenin bereketini ve mutluluğunu koruyan önemli bir simgeydi.
+</p>
 
-<section class="important">
-  <h2>⭐ 5. Destanın Önemi</h2>
-  <p>
-    Göç Destanı, Türklerin geçmişini ve kültürünü anlatır.
-    Ayrıca yurt sevgisinin ve doğaya verilen değerin önemini gösterir.
-  </p>
-</section>
+<p>
+Bu kötü olaylardan sonra Uygurlar çok zor bir karar vermek
+zorunda kaldılar. Yaşadıkları toprakları bırakıp başka bir yere
+gitmeye karar verdiler. İşte destanın adı da bu olaydan gelir:
+<mark>Göç etmek</mark>, insanların yaşadıkları yerden ayrılarak
+başka bir yere yerleşmesidir. Uygurlar da aileleriyle, hayvanlarıyla
+ve eşyalarıyla birlikte yola çıktılar. Bu yolculuk kolay değildi.
+Çünkü geride alıştıkları evlerini, topraklarını ve eski yaşamlarını
+bırakıyorlardı.
+</p>
 
-<section>
-  <h2>🎤 6. Anlatırken Unutma!</h2>
-  <p class="note">
-    Önce destanın Uygur Türklerine ait olduğunu söyle.
-    Sonra Kutlu Dağ olayını anlat.
-    En son Uygurların neden göç ettiğini ve destanın önemini açıkla.
-  </p>
-</section>
+<p>
+Destanın bazı anlatımlarında göç sırasında her taraftan
+<span class="pink">"Göç! Göç!"</span> seslerinin duyulduğu
+söylenir. Uygurlar bu sesleri bir işaret olarak kabul eder ve
+yolculuklarına devam ederler. Uzun bir yolculuktan sonra yeni
+bir yere ulaşırlar. Bu yeni yerde yaşamlarını yeniden kurmaya
+başlarlar. Bazı anlatımlarda bu yerin adı <mark>Beşbalık</mark>
+olarak geçer. Böylece Uygurlar yeni bir yurtta hayatlarını
+sürdürmeye çalışırlar.
+</p>
 
-<div class="controls">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Başa Dön</button>
-  <button onclick="window.print()">🖨 Yazdır</button>
+<p>
+Göç Destanı bize yalnızca bir yerden başka bir yere gitmeyi
+anlatmaz. Aynı zamanda insanların yurtlarına ne kadar bağlı
+olduğunu da gösterir. Uygurlar için yaşadıkları topraklar çok
+değerliydi. Onlar yurtlarını isteyerek bırakmadılar; zor şartlar
+nedeniyle göç etmek zorunda kaldılar. Bu yüzden destanda
+<span class="green">yurt sevgisi, birlik ve beraberlik</span>
+gibi önemli konular öne çıkar. İnsanların zor zamanlarda birlikte
+hareket etmesi ve yeni bir yerde yeniden hayat kurması da
+destanın dikkat çeken yönlerindendir.
+</p>
+
+<p>
+Bu destanın önemli olmasının bir başka nedeni de geçmişteki
+Türk topluluklarının yaşayışları hakkında bilgi vermesidir.
+Uygurların doğaya, yaşadıkları toprağa ve kutsal kabul ettikleri
+değerlere nasıl baktıklarını öğrenebiliriz. Ayrıca destanlar,
+bir toplumun kültürünü ve geçmişten gelen düşüncelerini
+gelecek nesillere aktarır. Göç Destanı da Uygur Türklerinin
+yaşadıkları büyük değişimi anlatan önemli kültür miraslarımızdan
+biridir.
+</p>
+
+<p>
+Sonuç olarak <mark>Göç Destanı</mark>, Kutlu Dağ'ın
+götürülmesiyle başlayan kötü olayları ve Uygur Türklerinin
+yurtlarından ayrılarak göç etmesini anlatır. Bu destandan
+çıkarabileceğimiz en önemli düşünce, <span class="green">
+yurdumuzun ve kültürümüzün değerini bilmemiz gerektiğidir.</span>
+Ayrıca zor zamanlarda birlik olmak ve umudumuzu kaybetmeden
+yeni bir başlangıç yapabilmek de çok önemlidir.
+Beni dinlediğiniz için teşekkür ederim.
+</p>
+
+<div class="callout">
+  ⭐ <b>Unutma:</b> En önemli üç bilgi: Uygur Türkleri,
+  Kutlu Dağ'ın götürülmesi ve Uygurların göç etmesi.
 </div>
 
+</article>
+
+<div class="actions">
+  <button onclick="window.print()">🖨️ Yazdır</button>
+  <button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Başa dön</button>
+</div>
 </main>
 
 <footer>
-  <p>Hazırlayan: KOMUT REİS ⚡</p>
-  <p>RAM-azan destekli bir sosyal bilgiler projesi</p>
+  Hazırlayan: KOMUT REİS ⚡
+  <br>RAM-azan destekli sosyal bilgiler projesi
 </footer>
 
+<script>
+window.addEventListener("scroll",()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const percent=max>0?(scrollY/max)*100:0;
+  document.getElementById("progress").style.width=percent+"%";
+});
+</script>
 </body>
 </html>
