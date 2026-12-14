@@ -2,266 +2,148 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARABA SIMULATOR V0.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Göç Destanı</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white}
-canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none}
-.logo{position:absolute;top:18px;left:18px;font-weight:900;font-size:19px;letter-spacing:2px;text-shadow:0 2px 8px black}
-.logo span{color:#65f59a}
-#speedbox{position:absolute;bottom:25px;right:25px;background:#101820dd;border:1px solid #ffffff35;border-radius:18px;padding:14px 22px;text-align:center;min-width:125px}
-#speed{font-size:44px;font-weight:900;color:#65f59a}
-#unit{font-size:11px;color:#aab7c4;letter-spacing:3px}
-#gear{font-size:14px;margin-top:5px;color:#fff}
-#help{position:absolute;top:20px;right:18px;background:#101820bb;padding:10px 14px;border-radius:10px;font-size:12px;color:#cbd5df}
-#controls{position:absolute;bottom:22px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.group{display:flex;gap:12px;pointer-events:auto}
-.control{width:67px;height:67px;border-radius:18px;border:1px solid #ffffff55;background:#172533dd;color:white;font-size:25px;font-weight:bold;touch-action:none;user-select:none}
-.control:active,.control.active{background:#65b98b;color:#07130c}
-#pedals{display:flex;gap:10px}
-#pedals .control{width:72px;height:82px;font-size:14px}
-#gas{background:#17663cdd}
-#brake{background:#823333dd}
-#reset{position:absolute;top:76px;left:18px;pointer-events:auto;background:#172533dd;color:white;border:1px solid #ffffff55;border-radius:10px;padding:9px 13px}
-@media(min-width:800px){#controls{opacity:.8}.logo{font-size:22px}}
-@media(max-width:600px){#help{display:none}.control{width:59px;height:59px}#pedals .control{width:63px;height:75px}#speedbox{bottom:115px;right:15px;padding:8px 15px}#speed{font-size:35px}}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f7ff;
+  color:#243047;
+  line-height:1.65;
+}
+header{
+  text-align:center;
+  padding:55px 20px;
+  color:white;
+  background:linear-gradient(135deg,#176b87,#36a6a0,#70c1a5);
+}
+header h1{font-size:42px;margin:0}
+header p{font-size:18px;margin:8px 0}
+main{max-width:850px;margin:25px auto;padding:0 16px}
+section{
+  background:white;
+  padding:22px;
+  margin:20px 0;
+  border-radius:16px;
+  box-shadow:0 5px 18px #24304712;
+  border-left:7px solid #36a6a0;
+}
+h2{margin-top:0;color:#176b87}
+.important{
+  background:#fff3cf;
+  border-left-color:#f2b632;
+}
+.highlight{
+  color:#b65b00;
+  font-weight:bold;
+}
+.note{
+  background:#e7f5ff;
+  padding:12px 15px;
+  border-radius:10px;
+}
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  background:#176b87;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  margin:5px;
+}
+button:hover{background:#104c63}
+.controls{text-align:center;margin:25px 0}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#607080;
+}
 </style>
 </head>
 <body>
-<div id="hud">
- <div class="logo">ARABA <span>SIMULATOR</span></div>
- <div id="help">WASD / YÖN TUŞLARI<br>R: Aracı sıfırla</div>
- <button id="reset">↻ Aracı sıfırla</button>
- <div id="speedbox">
-  <div id="speed">0</div>
-  <div id="unit">KM / H</div>
-  <div id="gear">VİTES: N</div>
- </div>
- <div id="controls">
-  <div class="group">
-   <button class="control" data-key="left">◀</button>
-   <button class="control" data-key="right">▶</button>
-  </div>
-  <div id="pedals">
-   <button class="control" data-key="brake">FREN</button>
-   <button class="control" data-key="gas" id="gas">GAZ</button>
-  </div>
- </div>
+
+<header>
+  <h1>🏔️ GÖÇ DESTANI</h1>
+  <p>Türklerin önemli destanlarından biri</p>
+  <p>6. Sınıf Sosyal Bilgiler</p>
+</header>
+
+<main>
+
+<section>
+  <h2>📌 1. Göç Destanı Nedir?</h2>
+  <p>
+    Göç Destanı, <span class="highlight">Uygur Türklerine</span> ait
+    önemli bir destandır. Bu destanda Uygur Türklerinin
+    yurtlarından ayrılması anlatılır.
+  </p>
+</section>
+
+<section>
+  <h2>🌍 2. Olay Nerede Geçiyor?</h2>
+  <p>
+    Destan, Uygur Türklerinin yaşadığı ülkede geçer.
+    Uygurların çok değer verdiği <span class="highlight">Kutlu Dağ</span>
+    adlı bir kaya vardır.
+  </p>
+</section>
+
+<section class="important">
+  <h2>🪨 3. Kutlu Dağ Olayı</h2>
+  <p>
+    Çinliler, Uygur hükümdarından Kutlu Dağ adlı kayayı ister.
+    Hükümdar bu kayayı Çinlilere verir.
+  </p>
+  <p>
+    Çinliler kayayı parçalayarak götürür.
+    Bundan sonra ülkede kuraklık ve kıtlık başlar.
+  </p>
+  <p class="highlight">Önemli: Kutlu Dağ'ın götürülmesi felaketlerin başlangıcı olur.</p>
+</section>
+
+<section>
+  <h2>🐎 4. Uygurların Göç Etmesi</h2>
+  <p>
+    Ülkede yaşamak zorlaşır. Hayvanlar ve insanlar zor durumda kalır.
+    Uygurlar başka bir yere gitmeye karar verir.
+  </p>
+  <p>
+    Halkın göç sırasında <span class="highlight">"Göç! Göç!"</span>
+    diye seslendiği anlatılır.
+  </p>
+</section>
+
+<section class="important">
+  <h2>⭐ 5. Destanın Önemi</h2>
+  <p>
+    Göç Destanı, Türklerin geçmişini ve kültürünü anlatır.
+    Ayrıca yurt sevgisinin ve doğaya verilen değerin önemini gösterir.
+  </p>
+</section>
+
+<section>
+  <h2>🎤 6. Anlatırken Unutma!</h2>
+  <p class="note">
+    Önce destanın Uygur Türklerine ait olduğunu söyle.
+    Sonra Kutlu Dağ olayını anlat.
+    En son Uygurların neden göç ettiğini ve destanın önemini açıkla.
+  </p>
+</section>
+
+<div class="controls">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Başa Dön</button>
+  <button onclick="window.print()">🖨 Yazdır</button>
 </div>
 
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+</main>
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87b8d9);
-scene.fog = new THREE.Fog(0x87b8d9, 90, 260);
+<footer>
+  <p>Hazırlayan: KOMUT REİS ⚡</p>
+  <p>RAM-azan destekli bir sosyal bilgiler projesi</p>
+</footer>
 
-const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x64745c,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-40,70,35);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-scene.add(sun);
-
-// Zemin
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(500,500),
- new THREE.MeshStandardMaterial({color:0x598451})
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-// Yol oluşturma
-function road(x,z,w,d){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),
- new THREE.MeshStandardMaterial({color:0x30343a}));
- m.position.set(x,.06,z);m.receiveShadow=true;scene.add(m);
-}
-road(0,0,18,450);
-road(0,0,450,18);
-
-// Yol çizgileri
-const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
-for(let i=-210;i<220;i+=12){
- let a=new THREE.Mesh(new THREE.BoxGeometry(.18,.025,5),lineMat);
- a.position.set(0,.13,i);scene.add(a);
- let b=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.18),lineMat);
- b.position.set(i,.13,0);scene.add(b);
-}
-
-// Binalar
-const buildingColors=[0xd4c7a8,0x9daebe,0xc6b4a3,0xb7c4ae,0xaaa9b7];
-for(let x=-180;x<=180;x+=30){
- for(let z=-180;z<=180;z+=30){
-  if(Math.abs(x)<17||Math.abs(z)<17)continue;
-  const h=10+Math.random()*25;
-  const mesh=new THREE.Mesh(
-   new THREE.BoxGeometry(12,h,12),
-   new THREE.MeshStandardMaterial({
-    color:buildingColors[Math.floor(Math.random()*buildingColors.length)]
-   })
-  );
-  mesh.position.set(x,h/2,z);
-  mesh.castShadow=true;mesh.receiveShadow=true;
-  scene.add(mesh);
-
-  // Pencereler
-  for(let y=3;y<h-2;y+=4){
-   for(let side of [-1,1]){
-    const win=new THREE.Mesh(
-     new THREE.BoxGeometry(.15,1.7,1.7),
-     new THREE.MeshStandardMaterial({color:0x7db6ce,emissive:0x172b39})
-    );
-    win.position.set(x+side*6.08,y,z);
-    scene.add(win);
-   }
-  }
- }
-}
-
-// Ağaçlar
-function tree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.35,.5,3,7),
-  new THREE.MeshStandardMaterial({color:0x795438})
- );
- trunk.position.set(x,1.5,z);scene.add(trunk);
- const leaves=new THREE.Mesh(
-  new THREE.ConeGeometry(2.5,6,7),
-  new THREE.MeshStandardMaterial({color:0x287445})
- );
- leaves.position.set(x,5,z);scene.add(leaves);
-}
-for(let i=-200;i<=200;i+=12){
- tree(13,i);tree(-13,i);tree(i,13);tree(i,-13);
-}
-
-// Araba
-const car=new THREE.Group();
-scene.add(car);
-
-function part(parent,geo,color,x,y,z){
- const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.65}));
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
- parent.add(m);return m;
-}
-
-part(car,new THREE.BoxGeometry(2.2,.7,4.4),0x18a85b,0,.85,0);
-part(car,new THREE.BoxGeometry(1.85,.85,2.1),0x152c3c,0,1.5,-.15);
-part(car,new THREE.BoxGeometry(1.75,.55,1.9),0x55a5c0,0,1.55,-.15);
-part(car,new THREE.BoxGeometry(2.05,.18,.4),0x11683d,0,1.2,-2);
-part(car,new THREE.BoxGeometry(.5,.18,.12),0xffffff,-.7,1.1,-2.22);
-part(car,new THREE.BoxGeometry(.5,.18,.12),0xffffff,.7,1.1,-2.22);
-
-const wheels=[];
-for(const x of [-1.12,1.12]){
- for(const z of [-1.35,1.35]){
-  const wheel=part(car,new THREE.CylinderGeometry(.43,.43,.28,16),0x17191d,x,.48,z);
-  wheel.rotation.z=Math.PI/2;
-  wheels.push(wheel);
- }
-}
-car.position.set(0,0,0);
-
-// Direksiyon ve fizik
-let speed=0;
-let heading=0;
-const keys={};
-const maxSpeed=42;
-const acceleration=20;
-const friction=8;
-const turnSpeed=1.6;
-
-function resetCar(){
- speed=0;heading=0;
- car.position.set(0,0,0);
- car.rotation.y=0;
-}
-document.getElementById('reset').addEventListener('click',resetCar);
-
-window.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==='r')resetCar();
-});
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
-document.querySelectorAll('[data-key]').forEach(btn=>{
- const key=btn.dataset.key;
- const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active')};
- const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};
- btn.addEventListener('pointerdown',down);
- btn.addEventListener('pointerup',up);
- btn.addEventListener('pointercancel',up);
- btn.addEventListener('lostpointercapture',up);
-});
-
-function held(...names){return names.some(n=>keys[n])}
-
-const clock=new THREE.Clock();
-const cameraTarget=new THREE.Vector3();
-
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
-
- const gas=held('gas','w','arrowup');
- const brake=held('brake','s','arrowdown');
- const left=held('left','a','arrowleft');
- const right=held('right','d','arrowright');
-
- if(gas)speed+=acceleration*dt;
- if(brake)speed-=acceleration*1.4*dt;
- if(!gas&&!brake){
-  if(speed>0)speed=Math.max(0,speed-friction*dt);
-  if(speed<0)speed=Math.min(0,speed+friction*dt);
- }
- speed=THREE.MathUtils.clamp(speed,-13,maxSpeed);
-
- const steer=(right?1:0)-(left?1:0);
- const steerFactor=Math.min(Math.abs(speed)/8,1);
- heading+=steer*turnSpeed*steerFactor*dt*Math.sign(speed||1);
- car.rotation.y=heading;
-
- car.position.x-=Math.sin(heading)*speed*dt;
- car.position.z-=Math.cos(heading)*speed*dt;
-
- wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
-
- // Takip kamerası
- const behind=new THREE.Vector3(
-  Math.sin(heading)*10,
-  6,
-  Math.cos(heading)*10
- );
- cameraTarget.copy(car.position).add(behind);
- camera.position.lerp(cameraTarget,.09);
- camera.lookAt(car.position.x,car.position.y+1,car.position.z);
-
- document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);
- document.getElementById('gear').textContent=
-  'VİTES: '+(speed>1?'D':speed< -1?'R':'N');
-
- renderer.render(scene,camera);
-}
-animate();
-
-window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-</script>
 </body>
 </html>
