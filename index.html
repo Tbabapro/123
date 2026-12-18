@@ -864,13 +864,13 @@ async function startGame(){
  const status=document.getElementById("status");
  const message=document.getElementById("message");
 
- /* Sabit 5x5 şehir oluşturulur. Bir daha yenilenmez. */
+ /* Sabit 10×10 şehir oluşturulur. Bir daha yenilenmez. */
 
- const totalChunks=25;
- let created=0;
+const totalChunks=100;
+let created=0;
 
- for(let x=-2;x<=2;x++){
-  for(let z=-2;z<=2;z++){
+for(let x=-5;x<=4;x++){
+  for(let z=-5;z<=4;z++){
 
    createChunk(x,z);
    created++;
