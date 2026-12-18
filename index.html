@@ -106,8 +106,6 @@ canvas{display:block;touch-action:none}
 
 <div id="title">NEON CITY<small>OPEN WORLD DRIVING</small></div>
 
-
-
 <div id="mobile">
  <div class="pad">
   <button data-key="ArrowLeft">←</button>
@@ -213,6 +211,9 @@ const CHUNK_SIZE=100;
 const CHUNK_RADIUS=2;
 const chunks=new Map();
 
+const chunkQueue=[];
+const queuedChunks=new Set();
+
 function chunkKey(x,z){
  return x+","+z;
 }
@@ -287,7 +288,7 @@ function createChunk(cx,cz){
  ground.receiveShadow=true;
  group.add(ground);
 
- /* Yollar: her hücrenin başlangıç kenarlarında */
+ /* Yollar */
 
  makeRoad(group,startX,startZ+50,22,100);
  makeRoad(group,startX+50,startZ,100,22);
@@ -494,30 +495,53 @@ let currentChunkZ=Infinity;
 
 function updateCity(){
 
- const cx=Math.floor(car.position.x/CHUNK_SIZE);
- const cz=Math.floor(car.position.z/CHUNK_SIZE);
+ const lookAhead=0.75;
+
+ const targetX=car.position.x+vx*lookAhead;
+ const targetZ=car.position.z+vz*lookAhead;
+
+ const cx=Math.floor(targetX/CHUNK_SIZE);
+ const cz=Math.floor(targetZ/CHUNK_SIZE);
 
  if(cx===currentChunkX && cz===currentChunkZ)return;
 
  currentChunkX=cx;
  currentChunkZ=cz;
 
- /* Önce yakındaki yeni parçaları oluştur */
-
  for(let x=cx-CHUNK_RADIUS;x<=cx+CHUNK_RADIUS;x++){
   for(let z=cz-CHUNK_RADIUS;z<=cz+CHUNK_RADIUS;z++){
-   createChunk(x,z);
+
+   const key=chunkKey(x,z);
+
+   if(!chunks.has(key) && !queuedChunks.has(key)){
+    chunkQueue.push({x,z,key});
+    queuedChunks.add(key);
+   }
   }
  }
+}
 
- /* Uzak parçaları kaldır */
+function processChunkQueue(){
 
- for(const [key,chunk] of chunks){
-  if(
-   Math.abs(chunk.cx-cx)>CHUNK_RADIUS ||
-   Math.abs(chunk.cz-cz)>CHUNK_RADIUS
-  ){
-   removeChunk(key);
+ if(chunkQueue.length>0){
+
+  const item=chunkQueue.shift();
+
+  queuedChunks.delete(item.key);
+
+  createChunk(item.x,item.z);
+ }
+
+ if(chunkQueue.length===0){
+
+  for(const [key,chunk] of chunks){
+
+   if(
+    Math.abs(chunk.cx-currentChunkX)>CHUNK_RADIUS ||
+    Math.abs(chunk.cz-currentChunkZ)>CHUNK_RADIUS
+   ){
+    removeChunk(key);
+   }
   }
  }
 }
@@ -699,7 +723,6 @@ function isBlocked(x,z){
  const cx=Math.floor(x/CHUNK_SIZE);
  const cz=Math.floor(z/CHUNK_SIZE);
 
- // Sadece yakındaki 9 parçayı kontrol et
  for(let dx=-1;dx<=1;dx++){
   for(let dz=-1;dz<=1;dz++){
 
@@ -873,7 +896,7 @@ function animate(now){
   forwardSpeed*=Math.exp(-1.15*dt);
   sideSpeed+=steer*Math.abs(forwardSpeed)*0.42*dt;
   sideSpeed*=Math.exp(-1.15*dt);
- sideSpeed=THREE.MathUtils.clamp(sideSpeed,-17,17);
+  sideSpeed=THREE.MathUtils.clamp(sideSpeed,-17,17);
  }else if(handbrake){
   forwardSpeed*=Math.exp(-2.2*dt);
   sideSpeed*=Math.exp(-2.5*dt);
@@ -899,6 +922,7 @@ function animate(now){
  /* Şehir, araba hareket ettikçe yenilenir */
 
  updateCity();
+ processChunkQueue();
 
  car.rotation.y=heading;
 
@@ -931,17 +955,45 @@ function animate(now){
 
 car.position.set(0,0,0);
 
-/* İlk şehir parçalarını yükle */
+/* İlk şehir parçalarını sırayla yükle */
 
-updateCity();
+async function startGame(){
 
-requestAnimationFrame(animate);
+ updateCity();
+
+ const status=document.getElementById("status");
+ const message=document.getElementById("message");
+
+ while(chunkQueue.length>0){
+
+  processChunkQueue();
+
+  message.textContent=
+   "Şehir hazırlanıyor... "+chunks.size+"/25";
+
+  await new Promise(resolve=>{
+   requestAnimationFrame(resolve);
+  });
+ }
+
+ processChunkQueue();
+
+ message.textContent="Şehir hazır!";
+
+ await new Promise(resolve=>setTimeout(resolve,500));
+
+ status.style.display="none";
+
+ requestAnimationFrame(animate);
+}
+
+startGame();
 
 function resizeGame(){
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
 }
 
 window.addEventListener("resize",resizeGame);
@@ -950,11 +1002,7 @@ window.addEventListener("orientationchange",()=>{
 });
 
 document.getElementById("message").textContent=
- "Sonsuz şehir hazır. İyi sürüşler!";
-
-setTimeout(()=>{
- document.getElementById("status").style.display="none";
-},1000);
+ "Sonsuz şehir hazırlanıyor...";
 
 }catch(error){
  console.error(error);
