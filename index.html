@@ -154,7 +154,7 @@ const camera=new THREE.PerspectiveCamera(
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=false;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
@@ -210,7 +210,7 @@ const sharedMaterials=new Set([
 /* ---------------- INFINITE CITY SYSTEM ---------------- */
 
 const CHUNK_SIZE=100;
-const CHUNK_RADIUS=2;
+const CHUNK_RADIUS=1;
 const chunks=new Map();
 
 function chunkKey(x,z){
@@ -932,7 +932,7 @@ function resizeGame(){
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
 }
 
 window.addEventListener("resize",resizeGame);
