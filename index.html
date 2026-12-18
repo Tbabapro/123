@@ -209,10 +209,15 @@ const sharedMaterials=new Set([
 
 const CHUNK_SIZE=100;
 const CHUNK_RADIUS=2;
-const chunks=new Map();
 
+/* Şehir parçaları */
+
+const chunks=new Map();
 const chunkQueue=[];
 const queuedChunks=new Set();
+
+/* Şehir önceden hazırlanacak süre */
+const LOOK_AHEAD_SECONDS=2.5;
 
 function chunkKey(x,z){
  return x+","+z;
@@ -488,40 +493,85 @@ function removeChunk(key){
  chunks.delete(key);
 }
 
-/* ---------------- WORLD STREAMING ---------------- */
+/* ---------------- SMART CITY STREAMING ---------------- */
 
 let currentChunkX=Infinity;
 let currentChunkZ=Infinity;
 
 function updateCity(){
 
- const lookAhead=0.75;
+ /*
+  Arabanın mevcut konumundan ileriye bak.
+  Böylece şehir araba sınıra gelmeden hazırlanır.
+ */
 
- const targetX=car.position.x+vx*lookAhead;
- const targetZ=car.position.z+vz*lookAhead;
+ const targetX=car.position.x+vx*LOOK_AHEAD_SECONDS;
+ const targetZ=car.position.z+vz*LOOK_AHEAD_SECONDS;
 
  const cx=Math.floor(targetX/CHUNK_SIZE);
  const cz=Math.floor(targetZ/CHUNK_SIZE);
 
- if(cx===currentChunkX && cz===currentChunkZ)return;
-
  currentChunkX=cx;
  currentChunkZ=cz;
+
+ /*
+  Gerekli şehir parçalarını belirle.
+  Eksik parçalar öncelik sırasına göre kuyruğa alınır.
+ */
+
+ const needed=[];
 
  for(let x=cx-CHUNK_RADIUS;x<=cx+CHUNK_RADIUS;x++){
   for(let z=cz-CHUNK_RADIUS;z<=cz+CHUNK_RADIUS;z++){
 
    const key=chunkKey(x,z);
 
-   if(!chunks.has(key) && !queuedChunks.has(key)){
-    chunkQueue.push({x,z,key});
-    queuedChunks.add(key);
+   if(!chunks.has(key)){
+    needed.push({
+     x,z,key,
+     distance:
+      (x-cx)*(x-cx)+(z-cz)*(z-cz)
+    });
    }
+  }
+ }
+
+ /*
+  En yakın parçalar önce yüklensin.
+  Böylece arabanın yaklaşacağı şehir öncelik kazanır.
+ */
+
+ needed.sort((a,b)=>a.distance-b.distance);
+
+ chunkQueue.length=0;
+ queuedChunks.clear();
+
+ for(const item of needed){
+  chunkQueue.push(item);
+  queuedChunks.add(item.key);
+ }
+
+ /*
+  Artık çok uzakta kalan eski parçaları temizle.
+ */
+
+ for(const [key,chunk] of chunks){
+
+  if(
+   Math.abs(chunk.cx-cx)>CHUNK_RADIUS ||
+   Math.abs(chunk.cz-cz)>CHUNK_RADIUS
+  ){
+   removeChunk(key);
   }
  }
 }
 
 function processChunkQueue(){
+
+ /*
+  Her karede yalnızca bir yeni parça oluştur.
+  Böylece tek karede çok fazla şehir yüklenmez.
+ */
 
  if(chunkQueue.length>0){
 
@@ -529,19 +579,8 @@ function processChunkQueue(){
 
   queuedChunks.delete(item.key);
 
-  createChunk(item.x,item.z);
- }
-
- if(chunkQueue.length===0){
-
-  for(const [key,chunk] of chunks){
-
-   if(
-    Math.abs(chunk.cx-currentChunkX)>CHUNK_RADIUS ||
-    Math.abs(chunk.cz-currentChunkZ)>CHUNK_RADIUS
-   ){
-    removeChunk(key);
-   }
+  if(!chunks.has(item.key)){
+   createChunk(item.x,item.z);
   }
  }
 }
@@ -919,7 +958,7 @@ function animate(now){
 
  moveCar(vx*dt,vz*dt);
 
- /* Şehir, araba hareket ettikçe yenilenir */
+ /* Şehri sürekli kontrol et ve önden hazırla */
 
  updateCity();
  processChunkQueue();
@@ -955,7 +994,7 @@ function animate(now){
 
 car.position.set(0,0,0);
 
-/* İlk şehir parçalarını sırayla yükle */
+/* İlk şehir parçalarını hazırla */
 
 async function startGame(){
 
@@ -975,8 +1014,6 @@ async function startGame(){
    requestAnimationFrame(resolve);
   });
  }
-
- processChunkQueue();
 
  message.textContent="Şehir hazır!";
 
