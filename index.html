@@ -313,10 +313,7 @@ function makeLamp(x,z,alongX){
   bulb.position.set(alongX?1.8:0,6.1,alongX?0:1.8);
   group.add(bulb);
 
-  /* Lambanın altındaki hafif ışık */
-  const light=new THREE.PointLight(0xffd18a,18,19,2);
-  light.position.copy(bulb.position);
-  group.add(light);
+ 
 
   collisionPoles.push({x,z,r:0.65});
 }
