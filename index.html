@@ -510,19 +510,36 @@ for(const x of [-1.14,1.14]){
  }
 }
 
+/* FARLAR VE ARKA STOP LAMBALARI */
+
+const headMat=new THREE.MeshStandardMaterial({
+ color:0xeaf4ff,
+ emissive:0xc9ddff,
+ emissiveIntensity:2.5,
+ roughness:0.2
+});
+
+const rearMat=new THREE.MeshStandardMaterial({
+ color:0xff1010,
+ emissive:0xff0000,
+ emissiveIntensity:2,
+ roughness:0.25
+});
+
 for(const x of [-0.78,0.78]){
+
  const head=new THREE.Mesh(
-  new THREE.BoxGeometry(0.5,0.18,0.08),
-  new THREE.MeshBasicMaterial({color:0xdceaff})
+  new THREE.BoxGeometry(0.58,0.22,0.14),
+  headMat
  );
- head.position.set(x,0.9,-2.38);
+ head.position.set(x,0.9,-2.91);
  car.add(head);
 
  const rear=new THREE.Mesh(
-  new THREE.BoxGeometry(0.5,0.18,0.08),
-  new THREE.MeshBasicMaterial({color:0xff2020})
+  new THREE.BoxGeometry(0.58,0.22,0.14),
+  rearMat
  );
- rear.position.set(x,0.9,2.38);
+ rear.position.set(x,0.9,2.91);
  car.add(rear);
 }
 
