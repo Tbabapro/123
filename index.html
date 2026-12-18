@@ -866,12 +866,11 @@ async function startGame(){
 
  /* Sabit 7×7 şehir oluşturulur. Bir daha yenilenmez. */
 
- const totalChunks = 49;
+const totalChunks = 30;
 let created = 0;
 
-for(let x = -3; x <= 3; x++){
-  for(let z = -3; z <= 3; z++){
-   createChunk(x,z);
+for(let x = -2; x <= 2; x++){
+  for(let z = -3; z <= 2; z++){
    created++;
 
    message.textContent=
