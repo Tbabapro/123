@@ -130,7 +130,7 @@ canvas{display:block;touch-action:none}
 <div id="status">
  <div>
   <h1>NEON CITY</h1>
-  <p id="message">Sonsuz şehir hazırlanıyor...</p>
+  <p id="message">Şehir hazırlanıyor...</p>
  </div>
 </div>
 
@@ -205,19 +205,10 @@ const sharedMaterials=new Set([
  poleMat,bulbMat,...windowMaterials
 ]);
 
-/* ---------------- INFINITE CITY SYSTEM ---------------- */
+/* ---------------- FIXED CITY ---------------- */
 
 const CHUNK_SIZE=100;
-const CHUNK_RADIUS=2;
-
-/* Şehir parçaları */
-
 const chunks=new Map();
-const chunkQueue=[];
-const queuedChunks=new Set();
-
-/* Şehir önceden hazırlanacak süre */
-const LOOK_AHEAD_SECONDS=2.5;
 
 function chunkKey(x,z){
  return x+","+z;
@@ -259,7 +250,7 @@ function makeRoad(parent,x,z,w,h){
  parent.add(road);
 }
 
-/* ---------------- CHUNK CREATION ---------------- */
+/* ---------------- CITY CREATION ---------------- */
 
 function createChunk(cx,cz){
 
@@ -462,127 +453,6 @@ function createChunk(cx,cz){
   cx,cz,
   colliders
  });
-}
-
-/* ---------------- CHUNK CLEANUP ---------------- */
-
-function removeChunk(key){
-
- const chunk=chunks.get(key);
- if(!chunk)return;
-
- scene.remove(chunk.group);
-
- chunk.group.traverse(object=>{
-  if(!object.isMesh)return;
-
-  if(object.geometry)object.geometry.dispose();
-
-  if(object.material){
-   const materials=Array.isArray(object.material)
-    ?object.material:[object.material];
-
-   for(const material of materials){
-    if(!sharedMaterials.has(material)){
-     material.dispose();
-    }
-   }
-  }
- });
-
- chunks.delete(key);
-}
-
-/* ---------------- SMART CITY STREAMING ---------------- */
-
-let currentChunkX=Infinity;
-let currentChunkZ=Infinity;
-
-function updateCity(){
-
- /*
-  Arabanın mevcut konumundan ileriye bak.
-  Böylece şehir araba sınıra gelmeden hazırlanır.
- */
-
- const targetX=car.position.x+vx*LOOK_AHEAD_SECONDS;
- const targetZ=car.position.z+vz*LOOK_AHEAD_SECONDS;
-
- const cx=Math.floor(targetX/CHUNK_SIZE);
- const cz=Math.floor(targetZ/CHUNK_SIZE);
-
- currentChunkX=cx;
- currentChunkZ=cz;
-
- /*
-  Gerekli şehir parçalarını belirle.
-  Eksik parçalar öncelik sırasına göre kuyruğa alınır.
- */
-
- const needed=[];
-
- for(let x=cx-CHUNK_RADIUS;x<=cx+CHUNK_RADIUS;x++){
-  for(let z=cz-CHUNK_RADIUS;z<=cz+CHUNK_RADIUS;z++){
-
-   const key=chunkKey(x,z);
-
-   if(!chunks.has(key)){
-    needed.push({
-     x,z,key,
-     distance:
-      (x-cx)*(x-cx)+(z-cz)*(z-cz)
-    });
-   }
-  }
- }
-
- /*
-  En yakın parçalar önce yüklensin.
-  Böylece arabanın yaklaşacağı şehir öncelik kazanır.
- */
-
- needed.sort((a,b)=>a.distance-b.distance);
-
- chunkQueue.length=0;
- queuedChunks.clear();
-
- for(const item of needed){
-  chunkQueue.push(item);
-  queuedChunks.add(item.key);
- }
-
- /*
-  Artık çok uzakta kalan eski parçaları temizle.
- */
-
- for(const [key,chunk] of chunks){
-
-  if(
-   Math.abs(chunk.cx-cx)>CHUNK_RADIUS ||
-   Math.abs(chunk.cz-cz)>CHUNK_RADIUS
-  ){
-   removeChunk(key);
-  }
- }
-}
-
-function processChunkQueue(){
-
- /*
-  Her karede yalnızca bir yeni parça oluştur.
-  Böylece tek karede çok fazla şehir yüklenmez.
- */
-
- if(chunkQueue.length>0){
-
-  const item=chunkQueue.shift();
-
-  queuedChunks.delete(item.key);
-
-  if(!chunks.has(item.key)){
-   createChunk(item.x,item.z);
-  }
- }
 }
 
 /* ---------------- CAR MODEL ---------------- */
@@ -958,11 +828,6 @@ function animate(now){
 
  moveCar(vx*dt,vz*dt);
 
- /* Şehri sürekli kontrol et ve önden hazırla */
-
- updateCity();
- processChunkQueue();
-
  car.rotation.y=heading;
 
  wheels.forEach(w=>{
@@ -994,25 +859,29 @@ function animate(now){
 
 car.position.set(0,0,0);
 
-/* İlk şehir parçalarını hazırla */
-
 async function startGame(){
-
- updateCity();
 
  const status=document.getElementById("status");
  const message=document.getElementById("message");
 
- while(chunkQueue.length>0){
+ /* Sabit 5x5 şehir oluşturulur. Bir daha yenilenmez. */
 
-  processChunkQueue();
+ const totalChunks=25;
+ let created=0;
 
-  message.textContent=
-   "Şehir hazırlanıyor... "+chunks.size+"/25";
+ for(let x=-2;x<=2;x++){
+  for(let z=-2;z<=2;z++){
 
-  await new Promise(resolve=>{
-   requestAnimationFrame(resolve);
-  });
+   createChunk(x,z);
+   created++;
+
+   message.textContent=
+    "Şehir hazırlanıyor... "+created+"/"+totalChunks;
+
+   await new Promise(resolve=>{
+    requestAnimationFrame(resolve);
+   });
+  }
  }
 
  message.textContent="Şehir hazır!";
@@ -1039,7 +908,7 @@ window.addEventListener("orientationchange",()=>{
 });
 
 document.getElementById("message").textContent=
- "Sonsuz şehir hazırlanıyor...";
+ "Şehir hazırlanıyor...";
 
 }catch(error){
  console.error(error);
