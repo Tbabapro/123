@@ -7,13 +7,17 @@
 <title>NEON CITY | Driving</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#080b16;font-family:Arial;color:white;user-select:none}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#080b16;font-family:Arial;color:white;
+ user-select:none;touch-action:none
+}
 canvas{display:block;touch-action:none}
 #hud{
  position:fixed;left:20px;top:20px;z-index:5;
  background:#101522dd;border:1px solid #58617d;
  border-radius:14px;padding:15px 20px;min-width:175px;
- box-shadow:0 5px 30px #0008
+ box-shadow:0 5px 30px #0008;pointer-events:none
 }
 #speed{font-size:36px;font-weight:bold;color:#a8c8ff}
 #unit{font-size:11px;color:#9ba8c2}
@@ -26,11 +30,13 @@ canvas{display:block;touch-action:none}
  position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
  background:#101522dd;border:1px solid #58617d;
  border-radius:10px;padding:11px 16px;
- font-size:12px;color:#d4dbea;white-space:nowrap;z-index:5
+ font-size:12px;color:#d4dbea;white-space:nowrap;z-index:5;
+ pointer-events:none
 }
 #title{
  position:fixed;right:20px;top:20px;z-index:5;
- text-align:right;color:#dce6ff;font-weight:bold;letter-spacing:3px
+ text-align:right;color:#dce6ff;font-weight:bold;letter-spacing:3px;
+ pointer-events:none
 }
 #title small{display:block;color:#8997b5;font-size:10px;margin-top:5px}
 #status{
@@ -40,22 +46,52 @@ canvas{display:block;touch-action:none}
 #status h1{letter-spacing:5px;font-size:30px}
 #status p{color:#aab4ca}
 #mobile{
- display:none;position:fixed;bottom:65px;left:15px;right:15px;
- justify-content:space-between;z-index:7;pointer-events:none
+ display:flex;position:fixed;bottom:22px;left:18px;right:18px;
+ justify-content:space-between;z-index:7;pointer-events:none;
 }
-.pad{display:flex;gap:8px;pointer-events:auto}
+.pad{display:flex;gap:9px;pointer-events:auto;align-items:flex-end}
 #mobile button{
- width:58px;height:58px;border:1px solid #7888a8;
- border-radius:15px;background:#101a2ddd;color:white;
- font-size:22px;touch-action:none
+ width:62px;height:62px;border:1px solid #7888a8;
+ border-radius:16px;background:#101a2ddd;color:white;
+ font-size:23px;touch-action:none;
+ box-shadow:0 4px 15px #0008;
 }
 #mobile button:active{background:#465d8b}
+#mobile button.drift-button{color:#ffbd70;font-size:16px;font-weight:bold}
+#toggleControls{
+ position:fixed;right:18px;bottom:105px;z-index:9;
+ border:1px solid #7888a8;border-radius:10px;
+ background:#101522eF;color:white;padding:10px 13px;
+ font-size:11px;letter-spacing:1px;cursor:pointer
+}
+#mobile.hidden{display:none}
+#rotateNotice{
+ display:none;position:fixed;inset:0;z-index:8;
+ background:#080b16ee;align-items:center;justify-content:center;
+ text-align:center;padding:25px;pointer-events:none
+}
+#rotateNotice div{max-width:280px;color:#dce6ff}
+#rotateNotice strong{display:block;font-size:22px;margin-bottom:12px}
 @media(max-width:700px){
- #mobile{display:flex}
- #help{bottom:135px;font-size:10px;white-space:normal;text-align:center}
- #title{font-size:12px}
- #hud{left:12px;top:12px;padding:11px 14px;min-width:125px}
- #speed{font-size:28px}
+ #hud{left:10px;top:10px;padding:9px 12px;min-width:105px}
+ #speed{font-size:25px}
+ #gear{font-size:11px}
+ #title{right:10px;top:10px;font-size:11px}
+ #title small{font-size:9px}
+ #help{display:none}
+ #mobile{bottom:14px;left:12px;right:12px}
+ #mobile button{width:55px;height:55px;border-radius:14px}
+ #toggleControls{right:12px;bottom:82px;padding:8px 10px}
+}
+@media (orientation:portrait) and (max-width:700px){
+ #rotateNotice{display:flex}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #hud{transform:scale(.78);transform-origin:top left}
+ #title{transform:scale(.8);transform-origin:top right}
+ #mobile{bottom:8px}
+ #mobile button{width:49px;height:49px}
+ #toggleControls{bottom:70px}
 }
 </style>
 </head>
@@ -82,7 +118,16 @@ canvas{display:block;touch-action:none}
  <div class="pad">
   <button data-key="ArrowDown">↓</button>
   <button data-key="ArrowUp">↑</button>
-  <button data-key=" ">DR</button>
+  <button class="drift-button" data-key=" ">DR</button>
+ </div>
+</div>
+
+<button id="toggleControls">TUŞLARI GİZLE</button>
+
+<div id="rotateNotice">
+ <div>
+  <strong>📱 TELEFONU YAN ÇEVİR</strong>
+  NEON CITY yatay ekranda çok daha iyi!
  </div>
 </div>
 
@@ -136,26 +181,19 @@ scene.add(moon);
 const groundMat=new THREE.MeshStandardMaterial({
  color:0x202631,roughness:1
 });
-
 const roadMat=new THREE.MeshStandardMaterial({
  color:0x252a33,roughness:0.95
 });
-
 const sidewalkMat=new THREE.MeshStandardMaterial({
  color:0x555d69,roughness:0.9
 });
-
 const roadLineMat=new THREE.MeshBasicMaterial({
  color:0xc5c5bb
 });
-
 const poleMat=new THREE.MeshStandardMaterial({
  color:0x353c4c,metalness:0.5,roughness:0.6
 });
-
-const bulbMat=new THREE.MeshBasicMaterial({
- color:0xffdca0
-});
+const bulbMat=new THREE.MeshBasicMaterial({color:0xffdca0});
 
 /* ---------------- CITY SIZE ---------------- */
 
@@ -208,38 +246,42 @@ for(let p=-300;p<=300;p+=roadSpacing){
 /* Yol çizgileri */
 
 for(let p=-300;p<=300;p+=roadSpacing){
-
  for(let z=-340;z<=340;z+=12){
   if(Math.abs(z%100)<17)continue;
-
-  makeBox(
-   0.16,0.025,5,roadLineMat,p,0.025,z
-  );
+  makeBox(0.16,0.025,5,roadLineMat,p,0.025,z);
  }
-
  for(let x=-340;x<=340;x+=12){
   if(Math.abs(x%100)<17)continue;
-
-  makeBox(
-   5,0.025,0.16,roadLineMat,x,0.025,p
-  );
+  makeBox(5,0.025,0.16,roadLineMat,x,0.025,p);
  }
 }
 
 /* ---------------- SIDEWALKS ---------------- */
+/* Kaldırımlar kavşaklarda kesiliyor; yolun üzerine çıkmıyor. */
 
 for(let p=-300;p<=300;p+=roadSpacing){
  for(const side of [-1,1]){
+  const sidewalkX=p+side*12.5;
 
-  makeBox(
-   3,0.18,ROAD_LENGTH,sidewalkMat,
-   p+side*13,0.02,0
-  );
+  for(let q=-300;q<300;q+=100){
+   const start=q+11;
+   const end=q+89;
+   makeBox(
+    2.5,0.14,end-start,sidewalkMat,
+    sidewalkX,0.01,(start+end)/2
+   );
+  }
 
-  makeBox(
-   ROAD_LENGTH,0.18,3,sidewalkMat,
-   0,0.02,p+side*13
-  );
+  const horizontalZ=p+side*12.5;
+
+  for(let q=-300;q<300;q+=100){
+   const start=q+11;
+   const end=q+89;
+   makeBox(
+    end-start,0.14,2.5,sidewalkMat,
+    (start+end)/2,0.01,horizontalZ
+   );
+  }
  }
 }
 
@@ -266,7 +308,6 @@ function random(){
 }
 
 function createBuilding(bx,bz){
-
  const w=13+random()*4;
  const d=13+random()*4;
  const h=15+random()*45;
@@ -294,13 +335,10 @@ function createBuilding(bx,bz){
   0,h+0.3,0,building
  );
 
- const winMat=windowMaterials[
-  Math.floor(random()*windowMaterials.length)
- ];
+ const winMat=windowMaterials[Math.floor(random()*windowMaterials.length)];
 
  for(let y=3;y<h-2;y+=4){
   for(let x=-w/2+2;x<w/2-1;x+=3){
-
    const front=new THREE.Mesh(
     new THREE.BoxGeometry(1.1,1.3,0.08),winMat
    );
@@ -323,18 +361,11 @@ function createBuilding(bx,bz){
  });
 }
 
-/* Her yol arasındaki bloklarda dört bina */
-
 for(let gx=-3;gx<=2;gx++){
  for(let gz=-3;gz<=2;gz++){
-
   const startX=gx*100;
   const startZ=gz*100;
-
-  const positions=[
-   [25,25],[75,25],
-   [25,75],[75,75]
-  ];
+  const positions=[[25,25],[75,25],[25,75],[75,75]];
 
   for(const [ox,oz] of positions){
    createBuilding(
@@ -350,57 +381,42 @@ for(let gx=-3;gx<=2;gx++){
 const poleColliders=[];
 
 function createStreetLight(x,z,armDirection){
-
  const group=new THREE.Group();
  group.position.set(x,0,z);
  scene.add(group);
 
  const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.1,0.14,6,8),
-  poleMat
+  new THREE.CylinderGeometry(0.1,0.14,6,8),poleMat
  );
  pole.position.y=3;
  pole.castShadow=true;
  group.add(pole);
 
  const arm=new THREE.Mesh(
-  new THREE.BoxGeometry(1.5,0.12,0.12),
-  poleMat
+  new THREE.BoxGeometry(1.5,0.12,0.12),poleMat
  );
  arm.position.set(armDirection*0.6,5.8,0);
  group.add(arm);
 
  const bulb=new THREE.Mesh(
-  new THREE.SphereGeometry(0.22,10,10),
-  bulbMat
+  new THREE.SphereGeometry(0.22,10,10),bulbMat
  );
  bulb.position.set(armDirection*1.1,5.7,0);
  group.add(bulb);
 
- poleColliders.push({
-  x,z,radius:0.65
- });
+ poleColliders.push({x,z,radius:0.65});
 }
-
-/* Dikey yolların lambaları */
 
 for(let road=-300;road<=300;road+=100){
  for(let z=-330;z<=330;z+=35){
-
   if(Math.abs(z%100)<19)continue;
-
   createStreetLight(road-13.5,z,1);
   createStreetLight(road+13.5,z,-1);
  }
 }
-
-/* Yatay yolların lambaları */
-
 for(let road=-300;road<=300;road+=100){
  for(let x=-330;x<=330;x+=35){
-
   if(Math.abs(x%100)<19)continue;
-
   createStreetLight(x,road-13.5,1);
   createStreetLight(x,road+13.5,-1);
  }
@@ -414,7 +430,6 @@ scene.add(car);
 const paint=new THREE.MeshStandardMaterial({
  color:0x146c8c,metalness:0.75,roughness:0.24
 });
-
 const glass=new THREE.MeshStandardMaterial({
  color:0x101c2d,metalness:0.6,roughness:0.16
 });
@@ -443,31 +458,23 @@ const frontWheelHolders=[];
 
 for(const x of [-1.14,1.14]){
  for(const z of [-1.5,1.5]){
-
   const holder=new THREE.Group();
   holder.position.set(x,0.46,z);
   car.add(holder);
 
   const tire=new THREE.Mesh(
    new THREE.CylinderGeometry(0.44,0.44,0.32,24),
-   new THREE.MeshStandardMaterial({
-    color:0x090a0d,roughness:0.95
-   })
+   new THREE.MeshStandardMaterial({color:0x090a0d,roughness:0.95})
   );
-
   tire.rotation.z=Math.PI/2;
   tire.castShadow=true;
   holder.add(tire);
-
   wheels.push(tire);
   if(z<0)frontWheelHolders.push(holder);
  }
 }
 
-/* Farlar */
-
 for(const x of [-0.78,0.78]){
-
  const head=new THREE.Mesh(
   new THREE.BoxGeometry(0.5,0.18,0.08),
   new THREE.MeshBasicMaterial({color:0xdceaff})
@@ -483,18 +490,12 @@ for(const x of [-0.78,0.78]){
  car.add(rear);
 }
 
-/* Araba farları */
-
-const leftLamp=new THREE.SpotLight(
- 0xc9ddff,45,75,0.48,0.5,1
-);
+const leftLamp=new THREE.SpotLight(0xc9ddff,45,75,0.48,0.5,1);
 leftLamp.position.set(-0.7,0.9,-2);
 leftLamp.target.position.set(-0.7,0,-35);
 car.add(leftLamp,leftLamp.target);
 
-const rightLamp=new THREE.SpotLight(
- 0xc9ddff,45,75,0.48,0.5,1
-);
+const rightLamp=new THREE.SpotLight(0xc9ddff,45,75,0.48,0.5,1);
 rightLamp.position.set(0.7,0.9,-2);
 rightLamp.target.position.set(0.7,0,-35);
 car.add(rightLamp,rightLamp.target);
@@ -534,10 +535,9 @@ window.addEventListener("blur",()=>{
  for(const key in keys)keys[key]=false;
 });
 
-/* Mobil kontroller */
+/* Mobil ve bilgisayar ekran tuşları */
 
 document.querySelectorAll("#mobile button").forEach(button=>{
-
  const key=button.dataset.key;
 
  button.addEventListener("pointerdown",e=>{
@@ -560,46 +560,57 @@ document.querySelectorAll("#mobile button").forEach(button=>{
  });
 });
 
+/* Tuşları gizle/göster */
+
+const mobileControls=document.getElementById("mobile");
+const toggleControls=document.getElementById("toggleControls");
+
+toggleControls.addEventListener("click",()=>{
+ mobileControls.classList.toggle("hidden");
+ toggleControls.textContent=
+  mobileControls.classList.contains("hidden")
+  ?"TUŞLARI GÖSTER":"TUŞLARI GİZLE";
+ for(const key in keys)keys[key]=false;
+});
+
 /* ---------------- COLLISION SYSTEM ---------------- */
 
 const CAR_RADIUS=1.35;
 
 function hitsBuilding(x,z,b){
-
  const closestX=Math.max(b.minX,Math.min(x,b.maxX));
  const closestZ=Math.max(b.minZ,Math.min(z,b.maxZ));
-
  const dx=x-closestX;
  const dz=z-closestZ;
-
  return dx*dx+dz*dz<CAR_RADIUS*CAR_RADIUS;
 }
 
 function hitsPole(x,z,p){
-
  const dx=x-p.x;
  const dz=z-p.z;
  const r=CAR_RADIUS+p.radius;
-
  return dx*dx+dz*dz<r*r;
 }
 
 function isBlocked(x,z){
-
  for(const b of buildingColliders){
   if(hitsBuilding(x,z,b))return true;
  }
-
  for(const p of poleColliders){
   if(hitsPole(x,z,p))return true;
  }
-
  return false;
 }
 
-function moveCar(dx,dz){
+/* ---------------- INVISIBLE BOUNDARIES ---------------- */
 
- const nextX=car.position.x+dx;
+const SIDE_LIMIT=340;
+
+function moveCar(dx,dz){
+ let nextX=car.position.x+dx;
+
+ /* Sağ ve sol sınır */
+ nextX=THREE.MathUtils.clamp(nextX,-SIDE_LIMIT,SIDE_LIMIT);
 
  if(!isBlocked(nextX,car.position.z)){
   car.position.x=nextX;
@@ -616,6 +627,27 @@ function moveCar(dx,dz){
  }
 }
 
+/* ---------------- INFINITE ROAD LOOP ---------------- */
+/* Harita z yönünde döngüye girer. Yol devam ediyormuş gibi görünür. */
+
+const LOOP_LIMIT=340;
+const LOOP_DISTANCE=680;
+
+let worldWrapped=false;
+
+function updateInfiniteRoad(){
+ worldWrapped=false;
+
+ if(car.position.z < -LOOP_LIMIT){
+  car.position.z+=LOOP_DISTANCE;
+  worldWrapped=true;
+ }
+ else if(car.position.z > LOOP_LIMIT){
+  car.position.z-=LOOP_DISTANCE;
+  worldWrapped=true;
+ }
+}
+
 /* ---------------- FREE CAMERA ---------------- */
 
 let cameraYaw=0;
@@ -624,23 +656,17 @@ let dragging=false;
 let lastPointerX=0;
 let lastPointerY=0;
 
-renderer.domElement.addEventListener("contextmenu",e=>{
- e.preventDefault();
-});
+renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 
 renderer.domElement.addEventListener("pointerdown",e=>{
-
  if(e.pointerType==="mouse" && e.button!==0)return;
-
  dragging=true;
  lastPointerX=e.clientX;
  lastPointerY=e.clientY;
-
  renderer.domElement.setPointerCapture(e.pointerId);
 });
 
 renderer.domElement.addEventListener("pointermove",e=>{
-
  if(!dragging)return;
 
  const dx=e.clientX-lastPointerX;
@@ -651,16 +677,10 @@ renderer.domElement.addEventListener("pointermove",e=>{
 
  cameraYaw-=dx*0.006;
  cameraPitch-=dy*0.004;
-
- cameraPitch=THREE.MathUtils.clamp(
-  cameraPitch,-0.25,0.75
- );
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch,-0.25,0.75);
 });
 
-function stopCameraDrag(){
- dragging=false;
-}
-
+function stopCameraDrag(){dragging=false;}
 renderer.domElement.addEventListener("pointerup",stopCameraDrag);
 renderer.domElement.addEventListener("pointercancel",stopCameraDrag);
 renderer.domElement.addEventListener("lostpointercapture",stopCameraDrag);
@@ -671,9 +691,7 @@ const desiredCamera=new THREE.Vector3();
 const cameraTarget=new THREE.Vector3();
 
 function updateCamera(dt){
-
  const viewAngle=heading+cameraYaw;
-
  const distance=12*Math.cos(cameraPitch);
  const height=5.5+Math.sin(cameraPitch)*10;
 
@@ -689,10 +707,11 @@ function updateCamera(dt){
   car.position.z-Math.cos(viewAngle)*4
  );
 
- camera.position.lerp(
-  desiredCamera,
-  1-Math.exp(-4*dt)
- );
+ if(worldWrapped){
+  camera.position.copy(desiredCamera);
+ }else{
+  camera.position.lerp(desiredCamera,1-Math.exp(-4*dt));
+ }
 
  camera.lookAt(cameraTarget);
 }
@@ -706,7 +725,6 @@ const driftDisplay=document.getElementById("drift");
 let previousTime=performance.now();
 
 function animate(now){
-
  requestAnimationFrame(animate);
 
  const dt=Math.min((now-previousTime)/1000,0.035);
@@ -716,9 +734,7 @@ function animate(now){
  const reverse=keys["s"]||keys["ArrowDown"];
  const left=keys["a"]||keys["ArrowLeft"];
  const right=keys["d"]||keys["ArrowRight"];
- const handbrake=keys[" "];
-
- /* Aracın yerel yönleri */
+ const handbrake=keys[" "]||keys[" "];
 
  let fx=-Math.sin(heading);
  let fz=-Math.cos(heading);
@@ -728,49 +744,35 @@ function animate(now){
  let forwardSpeed=vx*fx+vz*fz;
  let sideSpeed=vx*rx+vz*rz;
 
- /* Gaz */
-
  if(gas){
   if(forwardSpeed<0){
-   forwardSpeed=Math.min(
-    0,forwardSpeed+brakePower*dt
-   );
+   forwardSpeed=Math.min(0,forwardSpeed+brakePower*dt);
   }else{
    forwardSpeed=Math.min(
-    maxForwardSpeed,
-    forwardSpeed+acceleration*dt
+    maxForwardSpeed,forwardSpeed+acceleration*dt
    );
   }
  }
-
- /* Fren ve geri vites */
 
  if(reverse){
   if(forwardSpeed>0){
-   forwardSpeed=Math.max(
-    0,forwardSpeed-brakePower*dt
-   );
+   forwardSpeed=Math.max(0,forwardSpeed-brakePower*dt);
   }else{
    forwardSpeed=Math.max(
-    -maxReverseSpeed,
-    forwardSpeed-acceleration*0.6*dt
+    -maxReverseSpeed,forwardSpeed-acceleration*0.6*dt
    );
   }
  }
-
- /* Gaz bırakılınca yavaşlama */
 
  if(!gas&&!reverse){
   forwardSpeed*=Math.exp(-rollingResistance*dt);
  }
 
- /* Direksiyon */
-
  let steer=0;
  if(left)steer+=1;
  if(right)steer-=1;
 
- /* ---------------- DRIFT PHYSICS ---------------- */
+ /* DRIFT */
 
  const driftActive=
   handbrake &&
@@ -778,45 +780,21 @@ function animate(now){
   steer!==0;
 
  if(driftActive){
-
-  /* Driftte hız tamamen kesilmez */
   forwardSpeed*=Math.exp(-1.15*dt);
-
-  /* Direksiyonla yana kayma */
-  sideSpeed+=
-   steer*Math.abs(forwardSpeed)*0.42*dt;
-
-  /* Drift sırasında tutuş azalır */
+  sideSpeed+=steer*Math.abs(forwardSpeed)*0.42*dt;
   sideSpeed*=Math.exp(-1.15*dt);
-
-  /* Aşırı kaymayı sınırla */
-  sideSpeed=THREE.MathUtils.clamp(
-   sideSpeed,-13,13
-  );
-
+  sideSpeed=THREE.MathUtils.clamp(sideSpeed,-13,13);
  }else if(handbrake){
-
-  /* El freni var ama direksiyon yok */
   forwardSpeed*=Math.exp(-2.2*dt);
   sideSpeed*=Math.exp(-2.5*dt);
-
  }else{
-
-  /* Normal sürüşte eski yol tutuşu */
   sideSpeed*=Math.exp(-lateralGrip*dt);
  }
 
- /* El freni dönüş tepkisi */
-
- const speedRatio=Math.min(
-  Math.abs(forwardSpeed)/12,1
- );
-
+ const speedRatio=Math.min(Math.abs(forwardSpeed)/12,1);
  const turnRate=(handbrake?1.05:0.85)*speedRatio;
 
  heading+=steer*turnRate*dt*Math.sign(forwardSpeed);
-
- /* Yeni yön vektörleri */
 
  fx=-Math.sin(heading);
  fz=-Math.cos(heading);
@@ -826,13 +804,12 @@ function animate(now){
  vx=fx*forwardSpeed+rx*sideSpeed;
  vz=fz*forwardSpeed+rz*sideSpeed;
 
- /* Çarpışmalı hareket */
-
  moveCar(vx*dt,vz*dt);
 
- car.rotation.y=heading;
+ /* Harita sınırından geçince döngü */
+ updateInfiniteRoad();
 
- /* Tekerlek animasyonu */
+ car.rotation.y=heading;
 
  wheels.forEach(w=>{
   w.rotation.x-=forwardSpeed*dt/0.44;
@@ -842,25 +819,18 @@ function animate(now){
   holder.rotation.y=steer*0.22*speedRatio;
  });
 
- /* Kamera */
-
  updateCamera(dt);
-
- /* Gösterge */
 
  const kmh=Math.round(Math.hypot(vx,vz)*3.6);
  speedDisplay.textContent=kmh;
 
  let gear="N";
-
  if(forwardSpeed>0.5){
   gear=kmh<35?"1":kmh<65?"2":kmh<105?"3":"4";
  }
-
  if(forwardSpeed< -0.5)gear="R";
 
  gearDisplay.textContent="VİTES: "+gear;
-
  driftDisplay.style.display=driftActive?"block":"none";
 
  renderer.render(scene,camera);
@@ -871,25 +841,27 @@ function animate(now){
 car.position.set(0,0,0);
 requestAnimationFrame(animate);
 
-window.addEventListener("resize",()=>{
+function resizeGame(){
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+}
+
+window.addEventListener("resize",resizeGame);
+window.addEventListener("orientationchange",()=>{
+ setTimeout(resizeGame,200);
 });
 
-document.getElementById("message").textContent=
- "Şehir hazır. İyi sürüşler!";
+document.getElementById("message").textContent="Şehir hazır. İyi sürüşler!";
 
 setTimeout(()=>{
  document.getElementById("status").style.display="none";
 },1000);
 
-} catch(error){
-
+}catch(error){
  console.error(error);
-
- document.getElementById("message").textContent=
-  "Hata: "+error.message;
+ document.getElementById("message").textContent="Hata: "+error.message;
 }
 </script>
 </body>
