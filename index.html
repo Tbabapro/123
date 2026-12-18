@@ -677,7 +677,7 @@ toggleControls.addEventListener("click",()=>{
 
 /* ---------------- COLLISION SYSTEM ---------------- */
 
-const CAR_RADIUS=1.35;
+const CAR_RADIUS=0.85;
 
 function hitsBuilding(x,z,b){
  const closestX=Math.max(b.minX,Math.min(x,b.maxX));
@@ -864,7 +864,7 @@ function animate(now){
   forwardSpeed*=Math.exp(-1.15*dt);
   sideSpeed+=steer*Math.abs(forwardSpeed)*0.42*dt;
   sideSpeed*=Math.exp(-1.15*dt);
-  sideSpeed=THREE.MathUtils.clamp(sideSpeed,-13,13);
+ sideSpeed=THREE.MathUtils.clamp(sideSpeed,-17,17);
  }else if(handbrake){
   forwardSpeed*=Math.exp(-2.2*dt);
   sideSpeed*=Math.exp(-2.5*dt);
