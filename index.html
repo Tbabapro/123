@@ -106,9 +106,7 @@ canvas{display:block;touch-action:none}
 
 <div id="title">NEON CITY<small>OPEN WORLD DRIVING</small></div>
 
-<div id="help">
- W / ↑ Gaz · S / ↓ Fren · A / ← Sol · D / → Sağ · SPACE Drift · Sol tık: Kamera
-</div>
+
 
 <div id="mobile">
  <div class="pad">
@@ -134,7 +132,7 @@ canvas{display:block;touch-action:none}
 <div id="status">
  <div>
   <h1>NEON CITY</h1>
-  <p id="message">Şehir oluşturuluyor...</p>
+  <p id="message">Sonsuz şehir hazırlanıyor...</p>
  </div>
 </div>
 
@@ -182,111 +180,16 @@ const groundMat=new THREE.MeshStandardMaterial({
  color:0x202631,roughness:1
 });
 const roadMat=new THREE.MeshStandardMaterial({
- color:0x202333,
- roughness:0.38,
- metalness:0.22
+ color:0x202333,roughness:0.38,metalness:0.22
 });
 const sidewalkMat=new THREE.MeshStandardMaterial({
  color:0x555d69,roughness:0.9
 });
-const roadLineMat=new THREE.MeshBasicMaterial({
- color:0xc5c5bb
-});
+const roadLineMat=new THREE.MeshBasicMaterial({color:0xc5c5bb});
 const poleMat=new THREE.MeshStandardMaterial({
  color:0x353c4c,metalness:0.5,roughness:0.6
 });
 const bulbMat=new THREE.MeshBasicMaterial({color:0xffdca0});
-
-/* ---------------- CITY SIZE ---------------- */
-
-const CITY_SIZE=700;
-const ROAD_LENGTH=700;
-const roadSpacing=100;
-const roadWidth=22;
-
-/* ---------------- GROUND ---------------- */
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(CITY_SIZE,CITY_SIZE),
- groundMat
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-/* ---------------- HELPERS ---------------- */
-
-function makeBox(w,h,d,material,x,y,z,parent=scene){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),material
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- parent.add(mesh);
- return mesh;
-}
-
-function makeRoad(x,z,w,h){
- const road=new THREE.Mesh(
-  new THREE.PlaneGeometry(w,h),roadMat
- );
- road.rotation.x=-Math.PI/2;
- road.position.set(x,0,z);
- road.receiveShadow=true;
- scene.add(road);
-}
-
-/* ---------------- ROADS ---------------- */
-
-for(let p=-300;p<=300;p+=roadSpacing){
- makeRoad(p,0,roadWidth,ROAD_LENGTH);
- makeRoad(0,p,ROAD_LENGTH,roadWidth);
-}
-
-/* Yol çizgileri */
-
-for(let p=-300;p<=300;p+=roadSpacing){
- for(let z=-340;z<=340;z+=12){
-  if(Math.abs(z%100)<17)continue;
-  makeBox(0.16,0.025,5,roadLineMat,p,0.025,z);
- }
- for(let x=-340;x<=340;x+=12){
-  if(Math.abs(x%100)<17)continue;
-  makeBox(5,0.025,0.16,roadLineMat,x,0.025,p);
- }
-}
-
-/* ---------------- SIDEWALKS ---------------- */
-
-for(let p=-300;p<=300;p+=roadSpacing){
- for(const side of [-1,1]){
-  const sidewalkX=p+side*12.5;
-
-  for(let q=-300;q<300;q+=100){
-   const start=q+11;
-   const end=q+89;
-   makeBox(
-    2.5,0.14,end-start,sidewalkMat,
-    sidewalkX,0.01,(start+end)/2
-   );
-  }
-
-  const horizontalZ=p+side*12.5;
-
-  for(let q=-300;q<300;q+=100){
-   const start=q+11;
-   const end=q+89;
-   makeBox(
-    end-start,0.14,2.5,sidewalkMat,
-    (start+end)/2,0.01,horizontalZ
-   );
-  }
- }
-}
-
-/* ---------------- BUILDINGS ---------------- */
 
 const buildingColors=[
  0x343c50,0x30384b,0x3d354a,
@@ -299,127 +202,323 @@ const windowMaterials=[
  new THREE.MeshBasicMaterial({color:0x7de0df})
 ];
 
-const buildingColliders=[];
+const sharedMaterials=new Set([
+ groundMat,roadMat,sidewalkMat,roadLineMat,
+ poleMat,bulbMat,...windowMaterials
+]);
 
-let randomSeed=92831;
+/* ---------------- INFINITE CITY SYSTEM ---------------- */
 
-function random(){
- randomSeed=(randomSeed*1664525+1013904223)>>>0;
- return randomSeed/4294967296;
+const CHUNK_SIZE=100;
+const CHUNK_RADIUS=2;
+const chunks=new Map();
+
+function chunkKey(x,z){
+ return x+","+z;
 }
 
-function createBuilding(bx,bz){
- const w=13+random()*4;
- const d=13+random()*4;
- const h=15+random()*45;
+function seededRandom(x,z){
+ let seed=(
+  Math.imul(x+10000,374761393)+
+  Math.imul(z+10000,668265263)
+ )>>>0;
 
- const material=new THREE.MeshStandardMaterial({
-  color:buildingColors[Math.floor(random()*buildingColors.length)],
-  roughness:0.8,metalness:0.15
- });
+ return function(){
+  seed=(seed+0x6D2B79F5)>>>0;
+  let t=seed;
+  t=Math.imul(t^(t>>>15),t|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ };
+}
 
- const building=new THREE.Group();
- building.position.set(bx,0,bz);
- scene.add(building);
-
- const body=new THREE.Mesh(
+function makeBox(w,h,d,material,x,y,z,parent){
+ const mesh=new THREE.Mesh(
   new THREE.BoxGeometry(w,h,d),material
  );
- body.position.y=h/2;
- body.castShadow=true;
- body.receiveShadow=true;
- building.add(body);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
 
- makeBox(
-  w*0.5,0.6,d*0.5,
-  new THREE.MeshStandardMaterial({color:0x222a38}),
-  0,h+0.3,0,building
+function makeRoad(parent,x,z,w,h){
+ const road=new THREE.Mesh(
+  new THREE.PlaneGeometry(w,h),roadMat
  );
+ road.rotation.x=-Math.PI/2;
+ road.position.set(x,0,z);
+ road.receiveShadow=true;
+ parent.add(road);
+}
 
- const winMat=windowMaterials[Math.floor(random()*windowMaterials.length)];
+/* ---------------- CHUNK CREATION ---------------- */
 
- for(let y=3;y<h-2;y+=4){
-  for(let x=-w/2+2;x<w/2-1;x+=3){
-   const front=new THREE.Mesh(
-    new THREE.BoxGeometry(1.1,1.3,0.08),winMat
-   );
-   front.position.set(x,y,-d/2-0.05);
-   building.add(front);
+function createChunk(cx,cz){
 
-   const back=new THREE.Mesh(
-    new THREE.BoxGeometry(1.1,1.3,0.08),winMat
-   );
-   back.position.set(x,y,d/2+0.05);
-   building.add(back);
-  }
+ const key=chunkKey(cx,cz);
+ if(chunks.has(key))return;
+
+ const group=new THREE.Group();
+ group.name="CityChunk_"+key;
+ scene.add(group);
+
+ const colliders={
+  buildings:[],
+  poles:[]
+ };
+
+ const random=seededRandom(cx,cz);
+
+ const startX=cx*CHUNK_SIZE;
+ const startZ=cz*CHUNK_SIZE;
+ const endX=startX+CHUNK_SIZE;
+ const endZ=startZ+CHUNK_SIZE;
+
+ /* Zemin */
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE),
+  groundMat
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.set(startX+50,-0.2,startZ+50);
+ ground.receiveShadow=true;
+ group.add(ground);
+
+ /* Yollar: her hücrenin başlangıç kenarlarında */
+
+ makeRoad(group,startX,startZ+50,22,100);
+ makeRoad(group,startX+50,startZ,100,22);
+
+ /* Yol çizgileri */
+
+ for(let z=Math.ceil(startZ/12)*12;z<endZ;z+=12){
+  if(Math.abs(z%100)<17)continue;
+
+  makeBox(
+   0.16,0.025,5,roadLineMat,
+   startX,0.025,z,group
+  );
  }
 
- buildingColliders.push({
-  minX:bx-w/2-0.8,
-  maxX:bx+w/2+0.8,
-  minZ:bz-d/2-0.8,
-  maxZ:bz+d/2+0.8
+ for(let x=Math.ceil(startX/12)*12;x<endX;x+=12){
+  if(Math.abs(x%100)<17)continue;
+
+  makeBox(
+   5,0.025,0.16,roadLineMat,
+   x,0.025,startZ,group
+  );
+ }
+
+ /* Kaldırımlar */
+
+ for(const side of [-1,1]){
+  const sidewalkX=startX+side*12.5;
+
+  makeBox(
+   2.5,0.14,78,sidewalkMat,
+   sidewalkX,0.01,startZ+50,group
+  );
+
+  const sidewalkZ=startZ+side*12.5;
+
+  makeBox(
+   78,0.14,2.5,sidewalkMat,
+   startX+50,0.01,sidewalkZ,group
+  );
+ }
+
+ /* Binalar */
+
+ const positions=[
+  [25,25],[75,25],[25,75],[75,75]
+ ];
+
+ for(const [ox,oz] of positions){
+
+  const bx=startX+ox+(random()-0.5)*2;
+  const bz=startZ+oz+(random()-0.5)*2;
+
+  const w=13+random()*4;
+  const d=13+random()*4;
+  const h=15+random()*45;
+
+  const material=new THREE.MeshStandardMaterial({
+   color:buildingColors[Math.floor(random()*buildingColors.length)],
+   roughness:0.8,metalness:0.15
+  });
+
+  const building=new THREE.Group();
+  building.position.set(bx,0,bz);
+  group.add(building);
+
+  const body=new THREE.Mesh(
+   new THREE.BoxGeometry(w,h,d),material
+  );
+  body.position.y=h/2;
+  body.castShadow=true;
+  body.receiveShadow=true;
+  building.add(body);
+
+  const roofMat=new THREE.MeshStandardMaterial({
+   color:0x222a38
+  });
+
+  makeBox(
+   w*0.5,0.6,d*0.5,roofMat,
+   0,h+0.3,0,building
+  );
+
+  const winMat=windowMaterials[
+   Math.floor(random()*windowMaterials.length)
+  ];
+
+  for(let y=3;y<h-2;y+=4){
+   for(let x=-w/2+2;x<w/2-1;x+=3){
+
+    const front=new THREE.Mesh(
+     new THREE.BoxGeometry(1.1,1.3,0.08),winMat
+    );
+    front.position.set(x,y,-d/2-0.05);
+    building.add(front);
+
+    const back=new THREE.Mesh(
+     new THREE.BoxGeometry(1.1,1.3,0.08),winMat
+    );
+    back.position.set(x,y,d/2+0.05);
+    building.add(back);
+   }
+  }
+
+  colliders.buildings.push({
+   minX:bx-w/2-0.8,
+   maxX:bx+w/2+0.8,
+   minZ:bz-d/2-0.8,
+   maxZ:bz+d/2+0.8
+  });
+ }
+
+ /* Sokak lambaları */
+
+ function createStreetLight(x,z,armDirection){
+
+  const lightGroup=new THREE.Group();
+  lightGroup.position.set(x,0,z);
+  group.add(lightGroup);
+
+  const pole=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.1,0.14,6,8),
+   poleMat
+  );
+  pole.position.y=3;
+  pole.castShadow=true;
+  lightGroup.add(pole);
+
+  const arm=new THREE.Mesh(
+   new THREE.BoxGeometry(1.5,0.12,0.12),
+   poleMat
+  );
+  arm.position.set(armDirection*0.6,5.8,0);
+  lightGroup.add(arm);
+
+  const bulb=new THREE.Mesh(
+   new THREE.SphereGeometry(0.22,10,10),
+   bulbMat
+  );
+  bulb.position.set(armDirection*1.1,5.7,0);
+  lightGroup.add(bulb);
+
+  colliders.poles.push({x,z,radius:0.65});
+ }
+
+ /* Dikey yolun lambaları */
+
+ for(let z=Math.ceil(startZ/35)*35;z<endZ;z+=35){
+  if(Math.abs(z%100)<19)continue;
+
+  createStreetLight(startX-13.5,z,1);
+  createStreetLight(startX+13.5,z,-1);
+ }
+
+ /* Yatay yolun lambaları */
+
+ for(let x=Math.ceil(startX/35)*35;x<endX;x+=35){
+  if(Math.abs(x%100)<19)continue;
+
+  createStreetLight(x,startZ-13.5,1);
+  createStreetLight(x,startZ+13.5,-1);
+ }
+
+ chunks.set(key,{
+  group,
+  cx,cz,
+  colliders
  });
 }
 
-for(let gx=-3;gx<=2;gx++){
- for(let gz=-3;gz<=2;gz++){
-  const startX=gx*100;
-  const startZ=gz*100;
-  const positions=[[25,25],[75,25],[25,75],[75,75]];
+/* ---------------- CHUNK CLEANUP ---------------- */
 
-  for(const [ox,oz] of positions){
-   createBuilding(
-    startX+ox+(random()-0.5)*2,
-    startZ+oz+(random()-0.5)*2
-   );
+function removeChunk(key){
+
+ const chunk=chunks.get(key);
+ if(!chunk)return;
+
+ scene.remove(chunk.group);
+
+ chunk.group.traverse(object=>{
+  if(!object.isMesh)return;
+
+  if(object.geometry)object.geometry.dispose();
+
+  if(object.material){
+   const materials=Array.isArray(object.material)
+    ?object.material:[object.material];
+
+   for(const material of materials){
+    if(!sharedMaterials.has(material)){
+     material.dispose();
+    }
+   }
+  }
+ });
+
+ chunks.delete(key);
+}
+
+/* ---------------- WORLD STREAMING ---------------- */
+
+let currentChunkX=Infinity;
+let currentChunkZ=Infinity;
+
+function updateCity(){
+
+ const cx=Math.floor(car.position.x/CHUNK_SIZE);
+ const cz=Math.floor(car.position.z/CHUNK_SIZE);
+
+ if(cx===currentChunkX && cz===currentChunkZ)return;
+
+ currentChunkX=cx;
+ currentChunkZ=cz;
+
+ /* Önce yakındaki yeni parçaları oluştur */
+
+ for(let x=cx-CHUNK_RADIUS;x<=cx+CHUNK_RADIUS;x++){
+  for(let z=cz-CHUNK_RADIUS;z<=cz+CHUNK_RADIUS;z++){
+   createChunk(x,z);
   }
  }
-}
 
-/* ---------------- STREET LIGHTS ---------------- */
+ /* Uzak parçaları kaldır */
 
-const poleColliders=[];
-
-function createStreetLight(x,z,armDirection){
- const group=new THREE.Group();
- group.position.set(x,0,z);
- scene.add(group);
-
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.1,0.14,6,8),poleMat
- );
- pole.position.y=3;
- pole.castShadow=true;
- group.add(pole);
-
- const arm=new THREE.Mesh(
-  new THREE.BoxGeometry(1.5,0.12,0.12),poleMat
- );
- arm.position.set(armDirection*0.6,5.8,0);
- group.add(arm);
-
- const bulb=new THREE.Mesh(
-  new THREE.SphereGeometry(0.22,10,10),bulbMat
- );
- bulb.position.set(armDirection*1.1,5.7,0);
- group.add(bulb);
-
- poleColliders.push({x,z,radius:0.65});
-}
-
-for(let road=-300;road<=300;road+=100){
- for(let z=-330;z<=330;z+=35){
-  if(Math.abs(z%100)<19)continue;
-  createStreetLight(road-13.5,z,1);
-  createStreetLight(road+13.5,z,-1);
- }
-}
-for(let road=-300;road<=300;road+=100){
- for(let x=-330;x<=330;x+=35){
-  if(Math.abs(x%100)<19)continue;
-  createStreetLight(x,road-13.5,1);
-  createStreetLight(x,road+13.5,-1);
+ for(const [key,chunk] of chunks){
+  if(
+   Math.abs(chunk.cx-cx)>CHUNK_RADIUS ||
+   Math.abs(chunk.cz-cz)>CHUNK_RADIUS
+  ){
+   removeChunk(key);
+  }
  }
 }
 
@@ -465,12 +564,15 @@ for(const x of [-1.14,1.14]){
 
   const tire=new THREE.Mesh(
    new THREE.CylinderGeometry(0.44,0.44,0.32,24),
-   new THREE.MeshStandardMaterial({color:0x090a0d,roughness:0.95})
+   new THREE.MeshStandardMaterial({
+    color:0x090a0d,roughness:0.95
+   })
   );
   tire.rotation.z=Math.PI/2;
   tire.castShadow=true;
   holder.add(tire);
   wheels.push(tire);
+
   if(z<0)frontWheelHolders.push(holder);
  }
 }
@@ -536,8 +638,6 @@ window.addEventListener("blur",()=>{
  for(const key in keys)keys[key]=false;
 });
 
-/* Mobil ve bilgisayar ekran tuşları */
-
 document.querySelectorAll("#mobile button").forEach(button=>{
  const key=button.dataset.key;
 
@@ -571,6 +671,7 @@ toggleControls.addEventListener("click",()=>{
  toggleControls.textContent=
   mobileControls.classList.contains("hidden")
   ?"TUŞLARI GÖSTER":"TUŞLARI GİZLE";
+
  for(const key in keys)keys[key]=false;
 });
 
@@ -594,23 +695,26 @@ function hitsPole(x,z,p){
 }
 
 function isBlocked(x,z){
- for(const b of buildingColliders){
-  if(hitsBuilding(x,z,b))return true;
+
+ for(const chunk of chunks.values()){
+
+  for(const b of chunk.colliders.buildings){
+   if(hitsBuilding(x,z,b))return true;
+  }
+
+  for(const p of chunk.colliders.poles){
+   if(hitsPole(x,z,p))return true;
+  }
  }
- for(const p of poleColliders){
-  if(hitsPole(x,z,p))return true;
- }
+
  return false;
 }
 
-/* ---------------- INVISIBLE BOUNDARIES ---------------- */
-
-const SIDE_LIMIT=340;
+/* ---------------- CAR MOVEMENT ---------------- */
 
 function moveCar(dx,dz){
- let nextX=car.position.x+dx;
 
- nextX=THREE.MathUtils.clamp(nextX,-SIDE_LIMIT,SIDE_LIMIT);
+ const nextX=car.position.x+dx;
 
  if(!isBlocked(nextX,car.position.z)){
   car.position.x=nextX;
@@ -624,26 +728,6 @@ function moveCar(dx,dz){
   car.position.z=nextZ;
  }else{
   vz=0;
- }
-}
-
-/* ---------------- INFINITE ROAD LOOP ---------------- */
-
-const LOOP_LIMIT=340;
-const LOOP_DISTANCE=680;
-
-let worldWrapped=false;
-
-function updateInfiniteRoad(){
- worldWrapped=false;
-
- if(car.position.z < -LOOP_LIMIT){
-  car.position.z+=LOOP_DISTANCE;
-  worldWrapped=true;
- }
- else if(car.position.z > LOOP_LIMIT){
-  car.position.z-=LOOP_DISTANCE;
-  worldWrapped=true;
  }
 }
 
@@ -690,6 +774,7 @@ const desiredCamera=new THREE.Vector3();
 const cameraTarget=new THREE.Vector3();
 
 function updateCamera(dt){
+
  const viewAngle=heading+cameraYaw;
  const distance=12*Math.cos(cameraPitch);
  const height=5.5+Math.sin(cameraPitch)*10;
@@ -706,11 +791,9 @@ function updateCamera(dt){
   car.position.z-Math.cos(viewAngle)*4
  );
 
- if(worldWrapped){
-  camera.position.copy(desiredCamera);
- }else{
-  camera.position.lerp(desiredCamera,1-Math.exp(-4*dt));
- }
+ camera.position.lerp(
+  desiredCamera,1-Math.exp(-4*dt)
+ );
 
  camera.lookAt(cameraTarget);
 }
@@ -724,6 +807,7 @@ const driftDisplay=document.getElementById("drift");
 let previousTime=performance.now();
 
 function animate(now){
+
  requestAnimationFrame(animate);
 
  const dt=Math.min((now-previousTime)/1000,0.035);
@@ -733,7 +817,7 @@ function animate(now){
  const reverse=keys["s"]||keys["ArrowDown"];
  const left=keys["a"]||keys["ArrowLeft"];
  const right=keys["d"]||keys["ArrowRight"];
- const handbrake=keys[" "]||keys[" "];
+ const handbrake=keys[" "];
 
  let fx=-Math.sin(heading);
  let fz=-Math.cos(heading);
@@ -803,7 +887,9 @@ function animate(now){
 
  moveCar(vx*dt,vz*dt);
 
- updateInfiniteRoad();
+ /* Şehir, araba hareket ettikçe yenilenir */
+
+ updateCity();
 
  car.rotation.y=heading;
 
@@ -835,6 +921,11 @@ function animate(now){
 /* ---------------- START ---------------- */
 
 car.position.set(0,0,0);
+
+/* İlk şehir parçalarını yükle */
+
+updateCity();
+
 requestAnimationFrame(animate);
 
 function resizeGame(){
@@ -849,7 +940,8 @@ window.addEventListener("orientationchange",()=>{
  setTimeout(resizeGame,200);
 });
 
-document.getElementById("message").textContent="Şehir hazır. İyi sürüşler!";
+document.getElementById("message").textContent=
+ "Sonsuz şehir hazır. İyi sürüşler!";
 
 setTimeout(()=>{
  document.getElementById("status").style.display="none";
