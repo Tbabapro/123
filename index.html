@@ -468,7 +468,7 @@ const glass=new THREE.MeshStandardMaterial({
 });
 
 const body=new THREE.Mesh(
- new THREE.BoxGeometry(2.2,0.65,4.7),paint
+ new THREE.BoxGeometry(2.2,0.65,5.7),paint
 );
 body.position.y=0.8;
 body.castShadow=true;
@@ -861,26 +861,31 @@ car.position.set(0,0,0);
 
 async function startGame(){
 
- const status=document.getElementById("status");
- const message=document.getElementById("message");
+const status=document.getElementById("status");
+const message=document.getElementById("message");
 
- /* Sabit 7×7 şehir oluşturulur. Bir daha yenilenmez. */
+/* Sabit 5×5 şehir oluşturulur. Bir daha yenilenmez. */
 
-const totalChunks = 30;
+const totalChunks = 25;
 let created = 0;
 
 for(let x = -2; x <= 2; x++){
-  for(let z = -3; z <= 2; z++){
-   created++;
+  for(let z = -2; z <= 2; z++){
+    createChunk(x,z);
+    created++;
 
-   message.textContent=
-    "Şehir hazırlanıyor... "+created+"/"+totalChunks;
+    message.textContent=
+      "Şehir hazırlanıyor... "+created+"/"+totalChunks;
 
-   await new Promise(resolve=>{
-    requestAnimationFrame(resolve);
-   });
+    await new Promise(resolve=>{
+      requestAnimationFrame(resolve);
+    });
   }
- }
+}
+
+message.textContent="Şehir hazır!";
+
+await new Promise(resolve=>setTimeout(resolve,500));
 
  message.textContent="Şehir hazır!";
 
