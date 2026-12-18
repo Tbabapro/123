@@ -146,8 +146,8 @@ try {
 /* ---------------- SCENE ---------------- */
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101827);
-scene.fog=new THREE.Fog(0x101827,100,600);
+scene.background=new THREE.Color(0x15152b);
+scene.fog=new THREE.Fog(0x19172e,110,650);
 
 const camera=new THREE.PerspectiveCamera(
  65,innerWidth/innerHeight,0.1,1000
@@ -164,9 +164,9 @@ document.body.appendChild(renderer.domElement);
 
 /* ---------------- LIGHTS ---------------- */
 
-scene.add(new THREE.HemisphereLight(0x9cafd9,0x22202b,2));
+scene.add(new THREE.HemisphereLight(0xaaa9e8,0x292039,2.2));
 
-const moon=new THREE.DirectionalLight(0xb5c9ff,2);
+const moon=new THREE.DirectionalLight(0xb5bfff,2);
 moon.position.set(-80,120,50);
 moon.castShadow=true;
 moon.shadow.mapSize.set(2048,2048);
@@ -182,7 +182,9 @@ const groundMat=new THREE.MeshStandardMaterial({
  color:0x202631,roughness:1
 });
 const roadMat=new THREE.MeshStandardMaterial({
- color:0x252a33,roughness:0.95
+ color:0x202333,
+ roughness:0.38,
+ metalness:0.22
 });
 const sidewalkMat=new THREE.MeshStandardMaterial({
  color:0x555d69,roughness:0.9
@@ -257,7 +259,6 @@ for(let p=-300;p<=300;p+=roadSpacing){
 }
 
 /* ---------------- SIDEWALKS ---------------- */
-/* Kaldırımlar kavşaklarda kesiliyor; yolun üzerine çıkmıyor. */
 
 for(let p=-300;p<=300;p+=roadSpacing){
  for(const side of [-1,1]){
@@ -506,9 +507,9 @@ let heading=0;
 let vx=0;
 let vz=0;
 
-const maxForwardSpeed=43;
+const maxForwardSpeed=73.1;
 const maxReverseSpeed=9;
-const acceleration=7.5;
+const acceleration=12.75;
 const brakePower=19;
 const rollingResistance=0.65;
 const lateralGrip=10;
@@ -609,7 +610,6 @@ const SIDE_LIMIT=340;
 function moveCar(dx,dz){
  let nextX=car.position.x+dx;
 
- /* Sağ ve sol sınır */
  nextX=THREE.MathUtils.clamp(nextX,-SIDE_LIMIT,SIDE_LIMIT);
 
  if(!isBlocked(nextX,car.position.z)){
@@ -628,7 +628,6 @@ function moveCar(dx,dz){
 }
 
 /* ---------------- INFINITE ROAD LOOP ---------------- */
-/* Harita z yönünde döngüye girer. Yol devam ediyormuş gibi görünür. */
 
 const LOOP_LIMIT=340;
 const LOOP_DISTANCE=680;
@@ -772,8 +771,6 @@ function animate(now){
  if(left)steer+=1;
  if(right)steer-=1;
 
- /* DRIFT */
-
  const driftActive=
   handbrake &&
   Math.abs(forwardSpeed)>8 &&
@@ -806,7 +803,6 @@ function animate(now){
 
  moveCar(vx*dt,vz*dt);
 
- /* Harita sınırından geçince döngü */
  updateInfiniteRoad();
 
  car.rotation.y=heading;
