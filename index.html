@@ -696,14 +696,23 @@ function hitsPole(x,z,p){
 
 function isBlocked(x,z){
 
- for(const chunk of chunks.values()){
+ const cx=Math.floor(x/CHUNK_SIZE);
+ const cz=Math.floor(z/CHUNK_SIZE);
 
-  for(const b of chunk.colliders.buildings){
-   if(hitsBuilding(x,z,b))return true;
-  }
+ // Sadece yakındaki 9 parçayı kontrol et
+ for(let dx=-1;dx<=1;dx++){
+  for(let dz=-1;dz<=1;dz++){
 
-  for(const p of chunk.colliders.poles){
-   if(hitsPole(x,z,p))return true;
+   const chunk=chunks.get(`${cx+dx},${cz+dz}`);
+   if(!chunk)continue;
+
+   for(const b of chunk.colliders.buildings){
+    if(hitsBuilding(x,z,b))return true;
+   }
+
+   for(const p of chunk.colliders.poles){
+    if(hitsPole(x,z,p))return true;
+   }
   }
  }
 
