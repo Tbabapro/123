@@ -64,6 +64,27 @@ canvas{display:block;touch-action:none}
  font-size:11px;letter-spacing:1px;cursor:pointer
 }
 #mobile.hidden{display:none}
+#trafficPanel{
+ position:fixed;right:20px;top:92px;z-index:6;
+ padding:10px;background:#101522eF;border:1px solid #58617d;
+ border-radius:12px;box-shadow:0 5px 20px #0007;
+}
+#trafficTitle{font-size:10px;letter-spacing:2px;color:#aebbd5;margin:0 0 7px 2px;font-weight:bold}
+#trafficOptions{display:flex;gap:5px}
+#trafficOptions button{
+ border:1px solid #53617d;border-radius:7px;background:#1a2438;
+ color:#dce6ff;padding:7px 8px;font-size:9px;font-weight:bold;
+ cursor:pointer;touch-action:manipulation
+}
+#trafficOptions button.active{background:#236b83;border-color:#63c9e9;color:white}
+@media(max-width:700px){
+ #trafficPanel{right:10px;top:74px;padding:7px}
+ #trafficOptions{gap:3px}
+ #trafficOptions button{padding:6px 5px;font-size:8px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #trafficPanel{top:62px;right:10px;transform:scale(.85);transform-origin:top right}
+}
 #rotateNotice{
  display:none;position:fixed;inset:0;z-index:8;
  background:#080b16ee;align-items:center;justify-content:center;
@@ -118,6 +139,16 @@ canvas{display:block;touch-action:none}
 </div>
 
 <button id="toggleControls">TUŞLARI GİZLE</button>
+
+<div id="trafficPanel">
+ <div id="trafficTitle">TRAFİK</div>
+ <div id="trafficOptions">
+  <button data-traffic="0" class="active">KAPALI</button>
+  <button data-traffic="1">AZ</button>
+  <button data-traffic="2">ORTA</button>
+  <button data-traffic="3">FAZLA</button>
+ </div>
+</div>
 
 <div id="rotateNotice">
  <div>
@@ -207,6 +238,9 @@ const sharedMaterials=new Set([
 /* ---------------- FIXED CITY ---------------- */
 
 const CHUNK_SIZE=100;
+const CITY_MIN=-200;
+const CITY_MAX=300;
+const CITY_SIZE=500;
 const chunks=new Map();
 
 function chunkKey(x,z){
@@ -552,6 +586,168 @@ rightLamp.position.set(0.7,0.9,-2);
 rightLamp.target.position.set(0.7,0,-35);
 car.add(rightLamp,rightLamp.target);
 
+/* ---------------- TRAFFIC SYSTEM ---------------- */
+
+// Trafik araçları ortak geometrileri kullanır; böylece gereksiz GPU yükü oluşmaz.
+const trafficCars=[];
+const trafficBodyGeometry=new THREE.BoxGeometry(2.05,0.72,4.45);
+const trafficCabinGeometry=new THREE.BoxGeometry(1.62,0.72,2.05);
+const trafficWheelGeometry=new THREE.CylinderGeometry(0.36,0.36,0.24,12);
+const trafficHeadGeometry=new THREE.BoxGeometry(0.42,0.16,0.08);
+const trafficBodyMaterials=[
+ new THREE.MeshStandardMaterial({color:0xc4cbd4,metalness:0.55,roughness:0.35}),
+ new THREE.MeshStandardMaterial({color:0xb52e42,metalness:0.5,roughness:0.35}),
+ new THREE.MeshStandardMaterial({color:0x252b38,metalness:0.65,roughness:0.3}),
+ new THREE.MeshStandardMaterial({color:0xd6a83c,metalness:0.5,roughness:0.38}),
+ new THREE.MeshStandardMaterial({color:0x368b79,metalness:0.5,roughness:0.35})
+];
+const trafficGlassMaterial=new THREE.MeshStandardMaterial({color:0x101c2d,metalness:0.45,roughness:0.2});
+const trafficWheelMaterial=new THREE.MeshStandardMaterial({color:0x080a0e,roughness:0.95});
+const trafficHeadMaterial=new THREE.MeshBasicMaterial({color:0xffedc5});
+const trafficTailMaterial=new THREE.MeshBasicMaterial({color:0xff2929});
+const trafficLevels=[0,7,14,22];
+let trafficLevel=0;
+
+function makeTrafficCar(){
+ const vehicle=new THREE.Group();
+ const color=trafficBodyMaterials[Math.floor(Math.random()*trafficBodyMaterials.length)];
+
+ const shell=new THREE.Mesh(trafficBodyGeometry,color);
+ shell.position.y=0.72;
+ vehicle.add(shell);
+
+ const cabinMesh=new THREE.Mesh(trafficCabinGeometry,trafficGlassMaterial);
+ cabinMesh.position.set(0,1.38,-0.05);
+ vehicle.add(cabinMesh);
+
+ for(const wx of [-1.04,1.04]){
+  for(const wz of [-1.35,1.35]){
+   const wheel=new THREE.Mesh(trafficWheelGeometry,trafficWheelMaterial);
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(wx,0.38,wz);
+   vehicle.add(wheel);
+  }
+ }
+
+ for(const hx of [-0.68,0.68]){
+  const frontLamp=new THREE.Mesh(trafficHeadGeometry,trafficHeadMaterial);
+  frontLamp.position.set(hx,0.86,-2.25);
+  vehicle.add(frontLamp);
+
+  const rearLamp=new THREE.Mesh(trafficHeadGeometry,trafficTailMaterial);
+  rearLamp.position.set(hx,0.86,2.25);
+  vehicle.add(rearLamp);
+ }
+
+ scene.add(vehicle);
+ return vehicle;
+}
+
+function spawnTrafficCar(){
+ const vehicle=makeTrafficCar();
+ const axis=Math.random()<0.5?"x":"z";
+ const direction=Math.random()<0.5?-1:1;
+ const roadIndex=Math.floor(Math.random()*5)-2;
+ const lane=(Math.random()<0.5?-1:1)*4.6;
+ const along=-185+Math.random()*470;
+ const speed=11+Math.random()*8;
+
+ const data={vehicle,axis,direction,speed,roadIndex,lane};
+
+ if(axis==="x"){
+  vehicle.position.set(along,0,roadIndex*CHUNK_SIZE+lane);
+  vehicle.rotation.y=direction>0?-Math.PI/2:Math.PI/2;
+ }else{
+  vehicle.position.set(roadIndex*CHUNK_SIZE+lane,0,along);
+  vehicle.rotation.y=direction>0?Math.PI:0;
+ }
+
+ trafficCars.push(data);
+}
+
+function removeTrafficCar(index){
+ const item=trafficCars[index];
+ scene.remove(item.vehicle);
+ trafficCars.splice(index,1);
+}
+
+function setTrafficLevel(level){
+ trafficLevel=THREE.MathUtils.clamp(level,0,3);
+ const wanted=trafficLevels[trafficLevel];
+
+ while(trafficCars.length>wanted)removeTrafficCar(trafficCars.length-1);
+ while(trafficCars.length<wanted)spawnTrafficCar();
+
+ document.querySelectorAll("[data-traffic]").forEach(button=>{
+  button.classList.toggle(
+   "active",
+   Number(button.dataset.traffic)===trafficLevel
+  );
+ });
+}
+
+document.querySelectorAll("[data-traffic]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  setTrafficLevel(Number(button.dataset.traffic));
+ });
+});
+
+function updateTraffic(dt){
+ for(let i=0;i<trafficCars.length;i++){
+  const item=trafficCars[i];
+  const pos=item.vehicle.position;
+
+  // Trafik yalnızca mevcut yol şeritlerinde ilerler.
+  if(item.axis==="x")pos.x+=item.direction*item.speed*dt;
+  else pos.z+=item.direction*item.speed*dt;
+
+  // Şehir sınırında karşı kenardan devam eder.
+  if(pos.x>=CITY_MAX)pos.x=CITY_MIN+2;
+  if(pos.x<CITY_MIN)pos.x=CITY_MAX-2;
+  if(pos.z>=CITY_MAX)pos.z=CITY_MIN+2;
+  if(pos.z<CITY_MIN)pos.z=CITY_MAX-2;
+
+  // Aynı şeritte öndeki araca yaklaşınca hızını düşürür.
+  let targetSpeed=item.speed;
+
+  for(let j=0;j<trafficCars.length;j++){
+   if(i===j)continue;
+
+   const other=trafficCars[j];
+
+   if(
+    other.axis!==item.axis ||
+    other.roadIndex!==item.roadIndex ||
+    other.lane!==item.lane ||
+    other.direction!==item.direction
+   )continue;
+
+   const gap=item.axis==="x"
+    ?(other.vehicle.position.x-pos.x)*item.direction
+    :(other.vehicle.position.z-pos.z)*item.direction;
+
+   if(gap>0 && gap<9){
+    targetSpeed=Math.min(
+     targetSpeed,
+     Math.max(0,item.speed*(gap-3)/6)
+    );
+   }
+  }
+
+  item.speed+=(targetSpeed-item.speed)*Math.min(1,dt*3);
+ }
+}
+
+function trafficBlocksPosition(x,z){
+ for(const item of trafficCars){
+  const dx=x-item.vehicle.position.x;
+  const dz=z-item.vehicle.position.z;
+
+  if(dx*dx+dz*dz<3.0*3.0)return true;
+ }
+ return false;
+}
+
 /* ---------------- DRIVING PHYSICS ---------------- */
 
 let heading=0;
@@ -605,6 +801,7 @@ document.querySelectorAll("#mobile button").forEach(button=>{
 
  button.addEventListener("pointerup",release);
  button.addEventListener("pointercancel",release);
+
  button.addEventListener("lostpointercapture",()=>{
   keys[key]=false;
  });
@@ -617,6 +814,7 @@ const toggleControls=document.getElementById("toggleControls");
 
 toggleControls.addEventListener("click",()=>{
  mobileControls.classList.toggle("hidden");
+
  toggleControls.textContent=
   mobileControls.classList.contains("hidden")
   ?"TUŞLARI GÖSTER":"TUŞLARI GİZLE";
@@ -633,6 +831,7 @@ function hitsBuilding(x,z,b){
  const closestZ=Math.max(b.minZ,Math.min(z,b.maxZ));
  const dx=x-closestX;
  const dz=z-closestZ;
+
  return dx*dx+dz*dz<CAR_RADIUS*CAR_RADIUS;
 }
 
@@ -640,6 +839,7 @@ function hitsPole(x,z,p){
  const dx=x-p.x;
  const dz=z-p.z;
  const r=CAR_RADIUS+p.radius;
+
  return dx*dx+dz*dz<r*r;
 }
 
@@ -673,7 +873,8 @@ function moveCar(dx,dz){
 
  const nextX=car.position.x+dx;
 
- if(!isBlocked(nextX,car.position.z)){
+ if(!isBlocked(nextX,car.position.z) &&
+    !trafficBlocksPosition(nextX,car.position.z)){
   car.position.x=nextX;
  }else{
   vx=0;
@@ -681,40 +882,12 @@ function moveCar(dx,dz){
 
  const nextZ=car.position.z+dz;
 
- if(!isBlocked(car.position.x,nextZ)){
+ if(!isBlocked(car.position.x,nextZ) &&
+    !trafficBlocksPosition(car.position.x,nextZ)){
   car.position.z=nextZ;
  }else{
   vz=0;
  }
-}
-
-/* ---------------- CITY EDGE WRAP ---------------- */
-
-// 5x5 şehir: -200 ile 300 arasındaki alan karşılıklı bağlanır.
-const CITY_MIN=-200;
-const CITY_MAX=300;
-const CITY_SIZE=CITY_MAX-CITY_MIN;
-
-function wrapCityEdges(){
- let wrapped=false;
-
- if(car.position.x<CITY_MIN){
-  car.position.x+=CITY_SIZE;
-  wrapped=true;
- }else if(car.position.x>=CITY_MAX){
-  car.position.x-=CITY_SIZE;
-  wrapped=true;
- }
-
- if(car.position.z<CITY_MIN){
-  car.position.z+=CITY_SIZE;
-  wrapped=true;
- }else if(car.position.z>=CITY_MAX){
-  car.position.z-=CITY_SIZE;
-  wrapped=true;
- }
-
- return wrapped;
 }
 
 /* ---------------- FREE CAMERA ---------------- */
@@ -729,9 +902,11 @@ renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.pointerType==="mouse" && e.button!==0)return;
+
  dragging=true;
  lastPointerX=e.clientX;
  lastPointerY=e.clientY;
+
  renderer.domElement.setPointerCapture(e.pointerId);
 });
 
@@ -750,6 +925,7 @@ renderer.domElement.addEventListener("pointermove",e=>{
 });
 
 function stopCameraDrag(){dragging=false;}
+
 renderer.domElement.addEventListener("pointerup",stopCameraDrag);
 renderer.domElement.addEventListener("pointercancel",stopCameraDrag);
 renderer.domElement.addEventListener("lostpointercapture",stopCameraDrag);
@@ -804,6 +980,8 @@ function animate(now){
  const left=keys["a"]||keys["ArrowLeft"];
  const right=keys["d"]||keys["ArrowRight"];
  const handbrake=keys[" "];
+
+ updateTraffic(dt);
 
  let fx=-Math.sin(heading);
  let fz=-Math.cos(heading);
@@ -873,8 +1051,6 @@ function animate(now){
 
  moveCar(vx*dt,vz*dt);
 
- const cityWrapped=wrapCityEdges();
-
  car.rotation.y=heading;
 
  wheels.forEach(w=>{
@@ -887,19 +1063,15 @@ function animate(now){
 
  updateCamera(dt);
 
- // Işınlanma anında kamera da karşı tarafa anında geçer.
- if(cityWrapped){
-  camera.position.copy(desiredCamera);
-  camera.lookAt(cameraTarget);
- }
-
  const kmh=Math.round(Math.hypot(vx,vz)*3.6);
  speedDisplay.textContent=kmh;
 
  let gear="N";
+
  if(forwardSpeed>0.5){
   gear=kmh<35?"1":kmh<65?"2":kmh<105?"3":"4";
  }
+
  if(forwardSpeed< -0.5)gear="R";
 
  gearDisplay.textContent="VİTES: "+gear;
@@ -911,34 +1083,35 @@ function animate(now){
 /* ---------------- START ---------------- */
 
 car.position.set(0,0,0);
+setTrafficLevel(0);
 
 async function startGame(){
 
-const status=document.getElementById("status");
-const message=document.getElementById("message");
+ const status=document.getElementById("status");
+ const message=document.getElementById("message");
 
-/* Sabit 5×5 şehir oluşturulur. Bir daha yenilenmez. */
+ /* Sabit 5×5 şehir oluşturulur. Bir daha yenilenmez. */
 
-const totalChunks = 25;
-let created = 0;
+ const totalChunks=25;
+ let created=0;
 
-for(let x = -2; x <= 2; x++){
-  for(let z = -2; z <= 2; z++){
-    createChunk(x,z);
-    created++;
+ for(let x=-2;x<=2;x++){
+  for(let z=-2;z<=2;z++){
+   createChunk(x,z);
+   created++;
 
-    message.textContent=
-      "Şehir hazırlanıyor... "+created+"/"+totalChunks;
+   message.textContent=
+    "Şehir hazırlanıyor... "+created+"/"+totalChunks;
 
-    await new Promise(resolve=>{
-      requestAnimationFrame(resolve);
-    });
+   await new Promise(resolve=>{
+    requestAnimationFrame(resolve);
+   });
   }
-}
+ }
 
-message.textContent="Şehir hazır!";
+ message.textContent="Şehir hazır!";
 
-await new Promise(resolve=>setTimeout(resolve,500));
+ await new Promise(resolve=>setTimeout(resolve,500));
 
  message.textContent="Şehir hazır!";
 
@@ -959,6 +1132,7 @@ function resizeGame(){
 }
 
 window.addEventListener("resize",resizeGame);
+
 window.addEventListener("orientationchange",()=>{
  setTimeout(resizeGame,200);
 });
