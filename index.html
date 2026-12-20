@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -689,6 +688,35 @@ function moveCar(dx,dz){
  }
 }
 
+/* ---------------- CITY EDGE WRAP ---------------- */
+
+// 5x5 şehir: -200 ile 300 arasındaki alan karşılıklı bağlanır.
+const CITY_MIN=-200;
+const CITY_MAX=300;
+const CITY_SIZE=CITY_MAX-CITY_MIN;
+
+function wrapCityEdges(){
+ let wrapped=false;
+
+ if(car.position.x<CITY_MIN){
+  car.position.x+=CITY_SIZE;
+  wrapped=true;
+ }else if(car.position.x>=CITY_MAX){
+  car.position.x-=CITY_SIZE;
+  wrapped=true;
+ }
+
+ if(car.position.z<CITY_MIN){
+  car.position.z+=CITY_SIZE;
+  wrapped=true;
+ }else if(car.position.z>=CITY_MAX){
+  car.position.z-=CITY_SIZE;
+  wrapped=true;
+ }
+
+ return wrapped;
+}
+
 /* ---------------- FREE CAMERA ---------------- */
 
 let cameraYaw=0;
@@ -845,6 +873,8 @@ function animate(now){
 
  moveCar(vx*dt,vz*dt);
 
+ const cityWrapped=wrapCityEdges();
+
  car.rotation.y=heading;
 
  wheels.forEach(w=>{
@@ -856,6 +886,12 @@ function animate(now){
  });
 
  updateCamera(dt);
+
+ // Işınlanma anında kamera da karşı tarafa anında geçer.
+ if(cityWrapped){
+  camera.position.copy(desiredCamera);
+  camera.lookAt(cameraTarget);
+ }
 
  const kmh=Math.round(Math.hypot(vx,vz)*3.6);
  speedDisplay.textContent=kmh;
