@@ -306,8 +306,6 @@ function createChunk(cx,cz){
  const endX=startX+CHUNK_SIZE;
  const endZ=startZ+CHUNK_SIZE;
 
- /* Zemin */
-
  const ground=new THREE.Mesh(
   new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE),
   groundMat
@@ -317,50 +315,26 @@ function createChunk(cx,cz){
  ground.receiveShadow=true;
  group.add(ground);
 
- /* Yollar */
-
  makeRoad(group,startX,startZ+50,22,100);
  makeRoad(group,startX+50,startZ,100,22);
 
- /* Yol çizgileri */
-
  for(let z=Math.ceil(startZ/12)*12;z<endZ;z+=12){
   if(Math.abs(z%100)<17)continue;
-
-  makeBox(
-   0.16,0.025,5,roadLineMat,
-   startX,0.025,z,group
-  );
+  makeBox(0.16,0.025,5,roadLineMat,startX,0.025,z,group);
  }
 
  for(let x=Math.ceil(startX/12)*12;x<endX;x+=12){
   if(Math.abs(x%100)<17)continue;
-
-  makeBox(
-   5,0.025,0.16,roadLineMat,
-   x,0.025,startZ,group
-  );
+  makeBox(5,0.025,0.16,roadLineMat,x,0.025,startZ,group);
  }
-
- /* Kaldırımlar */
 
  for(const side of [-1,1]){
   const sidewalkX=startX+side*12.5;
-
-  makeBox(
-   2.5,0.14,78,sidewalkMat,
-   sidewalkX,0.01,startZ+50,group
-  );
+  makeBox(2.5,0.14,78,sidewalkMat,sidewalkX,0.01,startZ+50,group);
 
   const sidewalkZ=startZ+side*12.5;
-
-  makeBox(
-   78,0.14,2.5,sidewalkMat,
-   startX+50,0.01,sidewalkZ,group
-  );
+  makeBox(78,0.14,2.5,sidewalkMat,startX+50,0.01,sidewalkZ,group);
  }
-
- /* Binalar */
 
  const positions=[
   [25,25],[75,25],[25,75],[75,75]
@@ -392,18 +366,11 @@ function createChunk(cx,cz){
   body.receiveShadow=true;
   building.add(body);
 
-  const roofMat=new THREE.MeshStandardMaterial({
-   color:0x222a38
-  });
+  const roofMat=new THREE.MeshStandardMaterial({color:0x222a38});
 
-  makeBox(
-   w*0.5,0.6,d*0.5,roofMat,
-   0,h+0.3,0,building
-  );
+  makeBox(w*0.5,0.6,d*0.5,roofMat,0,h+0.3,0,building);
 
-  const winMat=windowMaterials[
-   Math.floor(random()*windowMaterials.length)
-  ];
+  const winMat=windowMaterials[Math.floor(random()*windowMaterials.length)];
 
   for(let y=3;y<h-2;y+=4){
    for(let x=-w/2+2;x<w/2-1;x+=3){
@@ -429,8 +396,6 @@ function createChunk(cx,cz){
    maxZ:bz+d/2+0.8
   });
  }
-
- /* Sokak lambaları */
 
  function createStreetLight(x,z,armDirection){
 
@@ -463,29 +428,19 @@ function createChunk(cx,cz){
   colliders.poles.push({x,z,radius:0.65});
  }
 
- /* Dikey yolun lambaları */
-
  for(let z=Math.ceil(startZ/35)*35;z<endZ;z+=35){
   if(Math.abs(z%100)<19)continue;
-
   createStreetLight(startX-13.5,z,1);
   createStreetLight(startX+13.5,z,-1);
  }
 
- /* Yatay yolun lambaları */
-
  for(let x=Math.ceil(startX/35)*35;x<endX;x+=35){
   if(Math.abs(x%100)<19)continue;
-
   createStreetLight(x,startZ-13.5,1);
   createStreetLight(x,startZ+13.5,-1);
  }
 
- chunks.set(key,{
-  group,
-  cx,cz,
-  colliders
- });
+ chunks.set(key,{group,cx,cz,colliders});
 }
 
 /* ---------------- CAR MODEL ---------------- */
@@ -530,9 +485,7 @@ for(const x of [-1.14,1.14]){
 
   const tire=new THREE.Mesh(
    new THREE.CylinderGeometry(0.44,0.44,0.32,24),
-   new THREE.MeshStandardMaterial({
-    color:0x090a0d,roughness:0.95
-   })
+   new THREE.MeshStandardMaterial({color:0x090a0d,roughness:0.95})
   );
   tire.rotation.z=Math.PI/2;
   tire.castShadow=true;
@@ -543,35 +496,22 @@ for(const x of [-1.14,1.14]){
  }
 }
 
-/* FARLAR VE ARKA STOP LAMBALARI */
-
 const headMat=new THREE.MeshStandardMaterial({
- color:0xeaf4ff,
- emissive:0xc9ddff,
- emissiveIntensity:2.5,
- roughness:0.2
+ color:0xeaf4ff,emissive:0xc9ddff,
+ emissiveIntensity:2.5,roughness:0.2
 });
 
 const rearMat=new THREE.MeshStandardMaterial({
- color:0xff1010,
- emissive:0xff0000,
- emissiveIntensity:2,
- roughness:0.25
+ color:0xff1010,emissive:0xff0000,
+ emissiveIntensity:2,roughness:0.25
 });
 
 for(const x of [-0.78,0.78]){
-
- const head=new THREE.Mesh(
-  new THREE.BoxGeometry(0.58,0.22,0.14),
-  headMat
- );
+ const head=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.22,0.14),headMat);
  head.position.set(x,0.9,-2.91);
  car.add(head);
 
- const rear=new THREE.Mesh(
-  new THREE.BoxGeometry(0.58,0.22,0.14),
-  rearMat
- );
+ const rear=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.22,0.14),rearMat);
  rear.position.set(x,0.9,2.91);
  car.add(rear);
 }
@@ -588,12 +528,12 @@ car.add(rightLamp,rightLamp.target);
 
 /* ---------------- TRAFFIC SYSTEM ---------------- */
 
-// Trafik araçları ortak geometrileri kullanır; böylece gereksiz GPU yükü oluşmaz.
 const trafficCars=[];
 const trafficBodyGeometry=new THREE.BoxGeometry(2.05,0.72,4.45);
 const trafficCabinGeometry=new THREE.BoxGeometry(1.62,0.72,2.05);
 const trafficWheelGeometry=new THREE.CylinderGeometry(0.36,0.36,0.24,12);
 const trafficHeadGeometry=new THREE.BoxGeometry(0.42,0.16,0.08);
+
 const trafficBodyMaterials=[
  new THREE.MeshStandardMaterial({color:0xc4cbd4,metalness:0.55,roughness:0.35}),
  new THREE.MeshStandardMaterial({color:0xb52e42,metalness:0.5,roughness:0.35}),
@@ -601,10 +541,12 @@ const trafficBodyMaterials=[
  new THREE.MeshStandardMaterial({color:0xd6a83c,metalness:0.5,roughness:0.38}),
  new THREE.MeshStandardMaterial({color:0x368b79,metalness:0.5,roughness:0.35})
 ];
+
 const trafficGlassMaterial=new THREE.MeshStandardMaterial({color:0x101c2d,metalness:0.45,roughness:0.2});
 const trafficWheelMaterial=new THREE.MeshStandardMaterial({color:0x080a0e,roughness:0.95});
 const trafficHeadMaterial=new THREE.MeshBasicMaterial({color:0xffedc5});
 const trafficTailMaterial=new THREE.MeshBasicMaterial({color:0xff2929});
+
 const trafficLevels=[0,40,65,90];
 let trafficLevel=0;
 
@@ -643,23 +585,70 @@ function makeTrafficCar(){
  return vehicle;
 }
 
+/* Araçların yönüne göre kapladığı alan */
+
+function trafficHalfExtents(item){
+ return item.axis==="x"
+  ?{x:2.35,z:1.18}
+  :{x:1.18,z:2.35};
+}
+
+/* İki trafik aracının çakışma kontrolü */
+
+function trafficCarsOverlap(item,x,z,other,otherX,otherZ){
+ const a=trafficHalfExtents(item);
+ const b=trafficHalfExtents(other);
+ const safetyGap=0.35;
+
+ return (
+  Math.abs(x-otherX)<a.x+b.x+safetyGap &&
+  Math.abs(z-otherZ)<a.z+b.z+safetyGap
+ );
+}
+
 function spawnTrafficCar(){
  const vehicle=makeTrafficCar();
- const axis=Math.random()<0.5?"x":"z";
- const direction=Math.random()<0.5?-1:1;
- const roadIndex=Math.floor(Math.random()*5)-2;
- const lane=(Math.random()<0.5?-1:1)*4.6;
- const along=-185+Math.random()*470;
- const speed=11+Math.random()*8;
+ let data=null;
+ let placed=false;
 
- const data={vehicle,axis,direction,speed,roadIndex,lane};
+ for(let attempt=0;attempt<100;attempt++){
+  const axis=Math.random()<0.5?"x":"z";
+  const direction=Math.random()<0.5?-1:1;
+  const roadIndex=Math.floor(Math.random()*5)-2;
+  const lane=(Math.random()<0.5?-1:1)*4.6;
+  const along=-185+Math.random()*470;
+  const baseSpeed=11+Math.random()*8;
 
- if(axis==="x"){
-  vehicle.position.set(along,0,roadIndex*CHUNK_SIZE+lane);
-  vehicle.rotation.y=direction>0?-Math.PI/2:Math.PI/2;
- }else{
-  vehicle.position.set(roadIndex*CHUNK_SIZE+lane,0,along);
-  vehicle.rotation.y=direction>0?Math.PI:0;
+  const x=axis==="x"?along:roadIndex*CHUNK_SIZE+lane;
+  const z=axis==="x"?roadIndex*CHUNK_SIZE+lane:along;
+  const candidate={axis,roadIndex,lane};
+
+  const overlaps=trafficCars.some(other=>
+   trafficCarsOverlap(
+    candidate,x,z,other,
+    other.vehicle.position.x,
+    other.vehicle.position.z
+   )
+  );
+
+  if(overlaps)continue;
+
+  data={vehicle,axis,direction,baseSpeed,speed:baseSpeed,roadIndex,lane};
+  vehicle.position.set(x,0,z);
+
+  if(axis==="x"){
+   vehicle.rotation.y=direction>0?-Math.PI/2:Math.PI/2;
+  }else{
+   vehicle.rotation.y=direction>0?Math.PI:0;
+  }
+
+  placed=true;
+  break;
+ }
+
+ if(!placed){
+  scene.remove(vehicle);
+  return;
  }
 
  trafficCars.push(data);
@@ -692,23 +681,16 @@ document.querySelectorAll("[data-traffic]").forEach(button=>{
  });
 });
 
+/* Trafik araçlarının birbirini kontrol ettiği hareket sistemi */
+
 function updateTraffic(dt){
+
  for(let i=0;i<trafficCars.length;i++){
   const item=trafficCars[i];
   const pos=item.vehicle.position;
+  let targetSpeed=item.baseSpeed;
 
-  // Trafik yalnızca mevcut yol şeritlerinde ilerler.
-  if(item.axis==="x")pos.x+=item.direction*item.speed*dt;
-  else pos.z+=item.direction*item.speed*dt;
-
-  // Şehir sınırında karşı kenardan devam eder.
-  if(pos.x>=CITY_MAX)pos.x=CITY_MIN+2;
-  if(pos.x<CITY_MIN)pos.x=CITY_MAX-2;
-  if(pos.z>=CITY_MAX)pos.z=CITY_MIN+2;
-  if(pos.z<CITY_MIN)pos.z=CITY_MAX-2;
-
-  // Aynı şeritte öndeki araca yaklaşınca hızını düşürür.
-  let targetSpeed=item.speed;
+  /* Aynı şeritte öndeki aracı takip et */
 
   for(let j=0;j<trafficCars.length;j++){
    if(i===j)continue;
@@ -722,19 +704,63 @@ function updateTraffic(dt){
     other.direction!==item.direction
    )continue;
 
-   const gap=item.axis==="x"
-    ?(other.vehicle.position.x-pos.x)*item.direction
-    :(other.vehicle.position.z-pos.z)*item.direction;
+   const otherAlong=item.axis==="x"
+    ?other.vehicle.position.x
+    :other.vehicle.position.z;
 
-   if(gap>0 && gap<9){
-    targetSpeed=Math.min(
-     targetSpeed,
-     Math.max(0,item.speed*(gap-3)/6)
-    );
+   const ownAlong=item.axis==="x"?pos.x:pos.z;
+
+   let gap=(otherAlong-ownAlong)*item.direction;
+   if(gap<0)gap+=CITY_SIZE;
+
+   if(gap>0 && gap<12){
+    const safeSpeed=Math.max(0,item.baseSpeed*(gap-5)/7);
+    targetSpeed=Math.min(targetSpeed,safeSpeed);
    }
   }
 
-  item.speed+=(targetSpeed-item.speed)*Math.min(1,dt*3);
+  item.speed+=(targetSpeed-item.speed)*Math.min(1,dt*5);
+
+  let nextX=pos.x;
+  let nextZ=pos.z;
+
+  const travel=item.direction*item.speed*dt;
+
+  if(item.axis==="x")nextX+=travel;
+  else nextZ+=travel;
+
+  /* Şehir sınırında karşı kenara geç */
+
+  if(nextX>=CITY_MAX)nextX=CITY_MIN+2;
+  if(nextX<CITY_MIN)nextX=CITY_MAX-2;
+  if(nextZ>=CITY_MAX)nextZ=CITY_MIN+2;
+  if(nextZ<CITY_MIN)nextZ=CITY_MAX-2;
+
+  /* Diğer araçlarla çarpışma kontrolü */
+
+  let blocked=false;
+
+  for(let j=0;j<trafficCars.length;j++){
+   if(i===j)continue;
+
+   const other=trafficCars[j];
+
+   if(trafficCarsOverlap(
+    item,nextX,nextZ,other,
+    other.vehicle.position.x,
+    other.vehicle.position.z
+   )){
+    blocked=true;
+    break;
+   }
+  }
+
+  if(blocked){
+   item.speed=0;
+  }else{
+   pos.x=nextX;
+   pos.z=nextZ;
+  }
  }
 }
 
@@ -743,11 +769,7 @@ function trafficBlocksPosition(x,z){
   const dx=x-item.vehicle.position.x;
   const dz=z-item.vehicle.position.z;
 
-  const minDistance=3.8;
-
-  if(dx*dx+dz*dz<minDistance*minDistance){
-   return true;
-  }
+  if(dx*dx+dz*dz<3.8*3.8)return true;
  }
  return false;
 }
@@ -1093,8 +1115,6 @@ async function startGame(){
 
  const status=document.getElementById("status");
  const message=document.getElementById("message");
-
- /* Sabit 5×5 şehir oluşturulur. Bir daha yenilenmez. */
 
  const totalChunks=25;
  let created=0;
