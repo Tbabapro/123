@@ -743,7 +743,11 @@ function trafficBlocksPosition(x,z){
   const dx=x-item.vehicle.position.x;
   const dz=z-item.vehicle.position.z;
 
-  if(dx*dx+dz*dz<3.0*3.0)return true;
+  const minDistance=3.8;
+
+  if(dx*dx+dz*dz<minDistance*minDistance){
+   return true;
+  }
  }
  return false;
 }
