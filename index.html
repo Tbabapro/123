@@ -682,6 +682,18 @@ function trafficHalfExtents(item){
   :{x:1.18,z:2.35};
 }
 
+/* EKSİK OLAN ÇARPIŞMA KONTROLÜ BURAYA EKLENDİ */
+function trafficCarsOverlap(item,x,z,other,otherX,otherZ){
+ const a=trafficHalfExtents(item);
+ const b=trafficHalfExtents(other);
+ const safetyGap=0.35;
+
+ return (
+  Math.abs(x-otherX)<a.x+b.x+safetyGap &&
+  Math.abs(z-otherZ)<a.z+b.z+safetyGap
+ );
+}
+
 function spawnTrafficCar(){
  const vehicle=makeTrafficCar();
  let data=null;
@@ -1285,3 +1297,4 @@ document.getElementById("message").textContent=
 </script>
 </body>
 </html>
+
