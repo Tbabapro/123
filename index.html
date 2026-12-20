@@ -680,6 +680,8 @@ function trafficHalfExtents(item){
  return item.axis==="x"
   ?{x:2.35,z:1.18}
   :{x:1.18,z:2.35};
+}
+
 function spawnTrafficCar(){
  const vehicle=makeTrafficCar();
  let data=null;
@@ -691,8 +693,6 @@ function spawnTrafficCar(){
   const lane=(Math.random()<0.5?-1:1)*4.6;
   const along=-185+Math.random()*470;
   const baseSpeed=11+Math.random()*8;
-
-  // Aynı şeritteki araçlar aynı yönde ilerler.
   const direction=lane>0?1:-1;
 
   const x=axis==="x"?along:roadIndex*CHUNK_SIZE+lane;
@@ -727,18 +727,6 @@ function spawnTrafficCar(){
   }else{
    vehicle.rotation.y=direction>0?Math.PI:0;
   }
-
-  placed=true;
-  break;
- }
-
- if(!placed){
-  scene.remove(vehicle);
-  return;
- }
-
- trafficCars.push(data);
-}
 
   placed=true;
   break;
