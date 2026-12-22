@@ -3,1298 +3,588 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>NEON CITY | Driving</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hayal Dünyasına Yolculuk | Türkçe Projesi</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap');
+
+:root{
+ --bg:#101326;
+ --panel:#1b203b;
+ --text:#f5f3ff;
+ --muted:#b8bad1;
+ --accent:#a78bfa;
+ --gold:#fbbf24;
+}
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#080b16;font-family:Arial;color:white;
- user-select:none;touch-action:none
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Nunito,Arial,sans-serif;
 }
-canvas{display:block;touch-action:none}
-#hud{
- position:fixed;left:20px;top:20px;z-index:5;
- background:#101522dd;border:1px solid #58617d;
- border-radius:14px;padding:15px 20px;min-width:175px;
- box-shadow:0 5px 30px #0008;pointer-events:none
+button{font-family:inherit;cursor:pointer}
+header{
+ min-height:92vh;
+ padding:25px 8%;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ position:relative;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 80% 25%,#493a85 0,transparent 30%),
+ radial-gradient(circle at 15% 80%,#164e63 0,transparent 35%),
+ linear-gradient(135deg,#11152d,#242044);
 }
-#speed{font-size:36px;font-weight:bold;color:#a8c8ff}
-#unit{font-size:11px;color:#9ba8c2}
-#gear{font-size:13px;color:#b9c5d9;margin-top:7px}
-#drift{
- display:none;color:#ffbd70;font-weight:bold;
- font-size:12px;margin-top:7px;letter-spacing:2px
+nav{
+ position:absolute;
+ top:25px;left:8%;right:8%;
+ display:flex;justify-content:space-between;align-items:center;
 }
-#help{
- position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
- background:#101522dd;border:1px solid #58617d;
- border-radius:10px;padding:11px 16px;
- font-size:12px;color:#d4dbea;white-space:nowrap;z-index:5;
- pointer-events:none
+.logo{font-weight:900;letter-spacing:2px;color:#c4b5fd}
+.nav-links{display:flex;gap:20px}
+.nav-links a{color:#ddd6fe;text-decoration:none;font-size:14px}
+.hero{max-width:850px;position:relative;z-index:2}
+.eyebrow{
+ color:#fcd34d;font-weight:900;letter-spacing:4px;
+ font-size:13px;text-transform:uppercase;
 }
-#title{
- position:fixed;right:20px;top:20px;z-index:5;
- text-align:right;color:#dce6ff;font-weight:bold;letter-spacing:3px;
- pointer-events:none
+h1{
+ font-family:"Playfair Display",serif;
+ font-size:clamp(42px,8vw,85px);
+ line-height:1.08;margin:20px 0;
 }
-#title small{display:block;color:#8997b5;font-size:10px;margin-top:5px}
-#status{
- position:fixed;inset:0;z-index:10;background:#080b16;
- display:grid;place-items:center;text-align:center;padding:20px
+h1 span{color:#c4b5fd}
+.hero p{color:#d1d5eb;font-size:18px;line-height:1.8;max-width:650px}
+.names{
+ display:inline-flex;gap:12px;flex-wrap:wrap;
+ margin:20px 0 28px;
 }
-#status h1{letter-spacing:5px;font-size:30px}
-#status p{color:#aab4ca}
-#mobile{
- display:flex;position:fixed;bottom:22px;left:18px;right:18px;
- justify-content:space-between;z-index:7;pointer-events:none;
+.names span{
+ background:#ffffff16;border:1px solid #ffffff35;
+ padding:10px 18px;border-radius:30px;font-weight:800;
 }
-.pad{display:flex;gap:9px;pointer-events:auto;align-items:flex-end}
-#mobile button{
- width:62px;height:62px;border:1px solid #7888a8;
- border-radius:16px;background:#101a2ddd;color:white;
- font-size:23px;touch-action:none;
- box-shadow:0 4px 15px #0008;
+.main-btn{
+ background:linear-gradient(100deg,#8b5cf6,#6366f1);
+ color:white;border:0;border-radius:30px;
+ padding:15px 25px;font-size:16px;font-weight:900;
+ box-shadow:0 8px 30px #6366f155;
 }
-#mobile button:active{background:#465d8b}
-#mobile button.drift-button{color:#ffbd70;font-size:16px;font-weight:bold}
-#toggleControls{
- position:fixed;right:18px;bottom:105px;z-index:9;
- border:1px solid #7888a8;border-radius:10px;
- background:#101522eF;color:white;padding:10px 13px;
- font-size:11px;letter-spacing:1px;cursor:pointer
+.stars{
+ position:absolute;right:9%;top:25%;
+ font-size:clamp(100px,20vw,220px);
+ opacity:.15;transform:rotate(-15deg);
 }
-#mobile.hidden{display:none}
-#trafficPanel{
- position:fixed;right:20px;top:92px;z-index:6;
- padding:10px;background:#101522eF;border:1px solid #58617d;
- border-radius:12px;box-shadow:0 5px 20px #0007;
+section{padding:75px 8%}
+.section-title{text-align:center;margin-bottom:40px}
+.section-title small{color:#fbbf24;font-weight:900;letter-spacing:3px}
+.section-title h2{
+ font-family:"Playfair Display",serif;
+ font-size:clamp(30px,5vw,48px);margin:12px 0;
 }
-#trafficTitle{font-size:10px;letter-spacing:2px;color:#aebbd5;margin:0 0 7px 2px;font-weight:bold}
-#trafficOptions{display:flex;gap:5px}
-#trafficOptions button{
- border:1px solid #53617d;border-radius:7px;background:#1a2438;
- color:#dce6ff;padding:7px 8px;font-size:9px;font-weight:bold;
- cursor:pointer;touch-action:manipulation
+.section-title p{color:var(--muted)}
+.intro{
+ max-width:850px;margin:auto;text-align:center;
+ color:#d2d3e7;line-height:1.9;font-size:17px;
 }
-#trafficOptions button.active{background:#236b83;border-color:#63c9e9;color:white}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:24px;max-width:1100px;margin:auto;
+}
+.story{
+ background:linear-gradient(145deg,#222744,#191d35);
+ border:1px solid #ffffff15;
+ border-radius:22px;padding:27px;
+ position:relative;overflow:hidden;
+ transition:.25s;
+}
+.story:hover{transform:translateY(-5px);border-color:#a78bfa88}
+.story-top{display:flex;justify-content:space-between;align-items:center}
+.number{
+ color:#c4b5fd;font-weight:900;font-size:14px;
+ letter-spacing:2px;
+}
+.emoji{font-size:36px}
+.story h3{
+ font-family:"Playfair Display",serif;
+ font-size:25px;margin:17px 0 12px;
+}
+.story p{
+ color:#d0d2e5;line-height:1.85;font-size:15px;
+}
+.story button{
+ margin-top:12px;border:1px solid #a78bfa;
+ background:#a78bfa18;color:#ddd6fe;
+ border-radius:20px;padding:10px 17px;font-weight:800;
+}
+.story .full{display:none}
+.story.open .full{display:block}
+.story.open .short{display:none}
+.story.open button{background:#8b5cf6;color:white}
+.quote{
+ max-width:850px;margin:65px auto 0;
+ text-align:center;padding:35px;
+ border-radius:24px;
+ background:linear-gradient(120deg,#312e61,#164e63);
+}
+.quote p{
+ font-family:"Playfair Display",serif;
+ font-size:25px;line-height:1.6;
+}
+.quote small{color:#ddd6fe}
+.info{
+ background:#171b31;
+}
+.info-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:18px;max-width:1000px;margin:auto;
+}
+.info-card{
+ background:#242943;padding:25px;border-radius:18px;
+ text-align:center;border:1px solid #ffffff12;
+}
+.info-card strong{font-size:27px;color:#c4b5fd}
+.info-card p{color:#c6c8dc;line-height:1.6}
+.quiz{
+ max-width:750px;margin:auto;
+ background:#202541;padding:30px;border-radius:22px;
+}
+.quiz h3{font-size:23px}
+.quiz p{color:#d0d2e5;line-height:1.7}
+.quiz button{
+ display:block;width:100%;text-align:left;
+ margin:10px 0;padding:13px 16px;
+ background:#303858;border:1px solid #ffffff18;
+ border-radius:12px;color:white;font-size:15px;
+}
+.quiz button:hover{background:#51418a}
+#result{font-weight:900;margin-top:15px;color:#fcd34d}
+footer{
+ text-align:center;padding:35px 15px;
+ background:#0b0e1d;color:#aeb1ca;
+}
+footer strong{color:#c4b5fd}
+.back{
+ position:fixed;bottom:20px;right:20px;
+ border:0;border-radius:50%;width:48px;height:48px;
+ background:#8b5cf6;color:white;font-size:22px;
+ box-shadow:0 5px 20px #0007;
+}
 @media(max-width:700px){
- #trafficPanel{right:10px;top:74px;padding:7px}
- #trafficOptions{gap:3px}
- #trafficOptions button{padding:6px 5px;font-size:8px}
-}
-@media (orientation:landscape) and (max-height:500px){
- #trafficPanel{top:62px;right:10px;transform:scale(.85);transform-origin:top right}
-}
-#rotateNotice{
- display:none;position:fixed;inset:0;z-index:8;
- background:#080b16ee;align-items:center;justify-content:center;
- text-align:center;padding:25px;pointer-events:none
-}
-#rotateNotice div{max-width:280px;color:#dce6ff}
-#rotateNotice strong{display:block;font-size:22px;margin-bottom:12px}
-@media(max-width:700px){
- #hud{left:10px;top:10px;padding:9px 12px;min-width:105px}
- #speed{font-size:25px}
- #gear{font-size:11px}
- #title{right:10px;top:10px;font-size:11px}
- #title small{font-size:9px}
- #help{display:none}
- #mobile{bottom:14px;left:12px;right:12px}
- #mobile button{width:55px;height:55px;border-radius:14px}
- #toggleControls{right:12px;bottom:82px;padding:8px 10px}
-}
-@media (orientation:portrait) and (max-width:700px){
- #rotateNotice{display:flex}
-}
-@media (orientation:landscape) and (max-height:500px){
- #hud{transform:scale(.78);transform-origin:top left}
- #title{transform:scale(.8);transform-origin:top right}
- #mobile{bottom:8px}
- #mobile button{width:49px;height:49px}
- #toggleControls{bottom:70px}
+ .nav-links{display:none}
+ header{min-height:85vh;padding:25px 7%}
+ section{padding:60px 6%}
+ .cards{grid-template-columns:1fr}
+ .info-grid{grid-template-columns:1fr}
+ .stars{right:0;top:15%}
+ .hero p{font-size:16px}
 }
 </style>
 </head>
 <body>
 
-<div id="hud">
- <div id="speed">0</div>
- <div id="unit">KM/H</div>
- <div id="gear">VİTES: N</div>
- <div id="drift">DRIFT!</div>
-</div>
+<header id="top">
+ <nav>
+  <div class="logo">✦ HAYAL ATLASI</div>
+  <div class="nav-links">
+   <a href="#hakkinda">Proje</a>
+   <a href="#hikayeler">Hikâyeler</a>
+   <a href="#bilgi">Bilgi Köşesi</a>
+   <a href="#quiz">Mini Quiz</a>
+  </div>
+ </nav>
 
-<div id="title">NEON CITY<small>OPEN WORLD DRIVING</small></div>
-
-<div id="mobile">
- <div class="pad">
-  <button data-key="ArrowLeft">←</button>
-  <button data-key="ArrowRight">→</button>
+ <div class="stars">✧</div>
+ <div class="hero">
+  <div class="eyebrow">Türkçe Dersi • Dijital Anlatım Projesi</div>
+  <h1>Hayal <span>Dünyasına</span><br>Yolculuk</h1>
+  <p>
+   Bazen başka bir ülkede yaşar, bazen geçmişe gider,
+   bazen de masal kahramanlarıyla tanışırız.
+   Hayal gücümüzün sınırlarını kaldırmaya hazır mısınız?
+  </p>
+  <div class="names">
+   <span>✍️ Talha</span>
+   <span>✍️ Yunus Emre</span>
+  </div>
+  <br>
+  <button class="main-btn" onclick="document.getElementById('hikayeler').scrollIntoView()">
+   Hikâyeleri Keşfet ↓
+  </button>
  </div>
- <div class="pad">
-  <button data-key="ArrowDown">↓</button>
-  <button data-key="ArrowUp">↑</button>
-  <button class="drift-button" data-key=" ">DR</button>
+</header>
+
+<section id="hakkinda">
+ <div class="section-title">
+  <small>PROJEMİZ HAKKINDA</small>
+  <h2>İki Kişi, Altı Farklı Dünya</h2>
  </div>
-</div>
+ <p class="intro">
+  Bu proje, Türkçe dersindeki konuşma etkinliğinden yola çıkılarak
+  hazırlanmıştır. Talha ve Yunus Emre olarak altı farklı konuyu
+  hikâyeleştirdik. Hayal gücümüzü kullanarak ülkeler arasında
+  gezindik, tarihe yolculuk yaptık ve farklı kültürleri tanıdık.
+  Her hikâyede yeni bir macera ve keşfedilecek yeni bir fikir var.
+ </p>
+</section>
 
-<button id="toggleControls">TUŞLARI GİZLE</button>
-
-<div id="trafficPanel">
- <div id="trafficTitle">TRAFİK</div>
- <div id="trafficOptions">
-  <button data-traffic="0" class="active">KAPALI</button>
-  <button data-traffic="1">AZ</button>
-  <button data-traffic="2">ORTA</button>
-  <button data-traffic="3">FAZLA</button>
+<section id="hikayeler">
+ <div class="section-title">
+  <small>MACERA BAŞLIYOR</small>
+  <h2>Altı Farklı Hikâye</h2>
+  <p>Bir hikâyeyi seç, devamını keşfet!</p>
  </div>
-</div>
 
-<div id="rotateNotice">
- <div>
-  <strong>📱 TELEFONU YAN ÇEVİR</strong>
-  NEON CITY yatay ekranda çok daha iyi!
+ <div class="cards">
+
+  <article class="story">
+   <div class="story-top"><span class="number">HİKÂYE 01</span><span class="emoji">🌍</span></div>
+   <h3>Başka Bir Ülkede Bir Gün</h3>
+   <div class="short">
+    <p>Bir sabah gözlerimizi Japonya'da açtığımızı hayal ettik. Her şey bizim alıştığımızdan farklıydı...</p>
+   </div>
+   <div class="full">
+    <p>
+     Bir sabah uyandığımızda kendimizi Japonya'nın Tokyo şehrinde bulduk.
+     Sokaklar tertemizdi ve etrafta rengârenk tabelalar vardı.
+     İlk önce geleneksel bir Japon kahvaltısı denemeye karar verdik.
+     Sofrada pirinç, çorba ve farklı lezzetler bulunuyordu.
+    </p>
+    <p>
+     Daha sonra geleneksel kıyafetlerden biri olan kimonoyu gördük.
+     İnsanların bazı özel günlerde bu kıyafetleri giydiğini öğrendik.
+     Şehirde gezerken hızlı trenleri, büyük binaları ve güzel bahçeleri
+     gördük. İnsanların günlük yaşamlarında teknolojiye çok önem
+     verdiğini fark ettik.
+    </p>
+    <p>
+     Akşam olduğunda Japon kültürünü daha yakından tanımıştık.
+     Farklı yemekler tatmış, yeni şeyler öğrenmiştik.
+     O gün anladık ki başka bir ülkeye gitmek yalnızca yeni yerler
+     görmek değil, farklı bir yaşamı tanımaktır.
+    </p>
+   </div>
+   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
+  </article>
+
+  <article class="story">
+   <div class="story-top"><span class="number">HİKÂYE 02</span><span class="emoji">🏜️</span></div>
+   <h3>Nasreddin Hoca Mısır'da</h3>
+   <div class="short">
+    <p>Nasreddin Hoca, Mısır piramitlerini görmek için uzun bir yolculuğa çıktı...</p>
+   </div>
+   <div class="full">
+    <p>
+     Bir gün Nasreddin Hoca, Mısır'daki piramitlerin ününü duydu.
+     Eşeğine binerek Mısır'a doğru yola çıktı.
+     Uzun bir yolculuktan sonra Gize Piramitleri'nin karşısına geldi.
+     Piramitlerin büyüklüğünü görünce şaşkınlığını gizleyemedi.
+    </p>
+    <p>
+     Yanına gelen bir turist ona, "Hoca, sizce bu piramitleri
+     nasıl yaptılar?" diye sordu. Hoca biraz düşündü ve
+     "Önce küçük taşlarla başlamışlar, sonra işi biraz büyütmüşler!"
+     dedi. Turist gülmeye başladı.
+    </p>
+    <p>
+     Hoca piramitleri incelerken çok meraklandı.
+     Eski Mısırlıların matematik, mimari ve astronomi alanlarında
+     ne kadar ilerlediğini öğrendi. Bir rehber ona piramitlerin
+     binlerce yıl önce yapıldığını anlattı.
+    </p>
+    <p>
+     Dönüş vakti geldiğinde Hoca şöyle dedi:
+     "İnsan bazen geçmişi anlamak için uzaklara gitmeli.
+     Ama eşeğimi de fazla yormamalıyım!"
+     Böylece hem yeni bilgiler öğrenmiş hem de herkesi güldürmüştü.
+    </p>
+   </div>
+   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
+  </article>
+
+  <article class="story">
+   <div class="story-top"><span class="number">HİKÂYE 03</span><span class="emoji">📖</span></div>
+   <h3>Dünyanın Dört Bir Yanındaki Masallar</h3>
+   <div class="short">
+    <p>Bir gün sihirli bir kitap bulduk. Kitabın sayfaları bizi farklı ülkelerin masallarına götürdü...</p>
+   </div>
+   <div class="full">
+    <p>
+     Kütüphanede gezerken üzerinde "Dünya Masalları" yazan eski
+     bir kitap bulduk. Kitabı açtığımız anda sayfalardan parlak
+     ışıklar yükseldi. İlk durağımız Almanya oldu.
+     Burada Kırmızı Başlıklı Kız ve Hansel ile Gretel gibi
+     tanınmış masalları keşfettik.
+    </p>
+    <p>
+     Sonra Danimarka'ya gittik. Ünlü yazar Hans Christian Andersen'in
+     masallarını öğrendik. Küçük Deniz Kızı'nın hikâyesi bizi çok etkiledi.
+     Ardından Japonya'ya geçtik. Japon masallarında cesur kahramanlar,
+     doğaüstü varlıklar ve iyilik için mücadele eden karakterlerle
+     karşılaştık.
+    </p>
+    <p>
+     Türkiye'ye döndüğümüzde Keloğlan, Nasreddin Hoca ve
+     Dede Korkut gibi kahramanlarımızı hatırladık.
+     Her ülkenin kendine özgü masalları olsa da hepsinde
+     iyilik, cesaret, dürüstlük ve yardımseverlik gibi ortak
+     değerler bulunduğunu gördük.
+    </p>
+   </div>
+   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
+  </article>
+
+  <article class="story">
+   <div class="story-top"><span class="number">HİKÂYE 04</span><span class="emoji">⏳</span></div>
+   <h3>2.000 Yıl Öncesine Yolculuk</h3>
+   <div class="short">
+    <p>Bir zaman makinesi bulsaydık ve günümüzden 2.000 yıl öncesine gitseydik neler görürdük?</p>
+   </div>
+   <div class="full">
+    <p>
+     Bir gün eski eşyaların bulunduğu bir odada gizemli bir makine
+     bulduk. Üzerinde "Geçmişe Yolculuk" yazıyordu.
+     Düğmeye bastığımız anda kendimizi yaklaşık 2.000 yıl önce
+     Antakya'da bulduk.
+    </p>
+    <p>
+     Şehirde bugünkü gibi arabalar ve yüksek binalar yoktu.
+     İnsanlar çoğunlukla yürüyerek veya hayvanlarla yolculuk
+     ediyordu. Sokaklarda pazarcılar ürünlerini satıyor,
+     zanaatkârlar el emeğiyle eşyalar yapıyordu.
+    </p>
+    <p>
+     Taş yapıları, eski yolları ve kalabalık pazarları görünce
+     çok şaşırdık. İnsanların haberleşmek için mektuplardan
+     ve habercilerden yararlandığını öğrendik.
+     Elektrik, telefon ve internet olmadığı için günlük yaşam
+     bugünkünden oldukça farklıydı.
+    </p>
+    <p>
+     Zaman makinesine geri dönerken geçmişte yaşayan insanların
+     da bizim gibi merakları, hayalleri ve hedefleri olduğunu
+     düşündük. Tarih, yalnızca eski olaylar değil, insanların
+     yaşamlarından oluşan büyük bir hikâyeydi.
+    </p>
+   </div>
+   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
+  </article>
+
+  <article class="story">
+   <div class="story-top"><span class="number">HİKÂYE 05</span><span class="emoji">🥥</span></div>
+   <h3>Keloğlan Japonya'da</h3>
+   <div class="short">
+    <p>Keloğlan bir gün kendisini Japonya'da buldu. Ama orada onu bekleyen büyük bir macera vardı...</p>
+   </div>
+   <div class="full">
+    <p>
+     Keloğlan bir sabah uyandığında kendisini Japonya'da buldu.
+     Karşısında yüksek dağlar, bambu ormanları ve geleneksel
+     Japon evleri vardı. Biraz ilerleyince Momotaro adlı
+     Japon masal kahramanıyla karşılaştı.
+    </p>
+    <p>
+     Momotaro, yaşadığı köyü rahatsız eden kötü kalpli yaratıklara
+     karşı mücadele etmek için arkadaşlarını toplamıştı.
+     Keloğlan da onlara yardım etmek istedi.
+     Birlikte yola çıktılar. Keloğlan'ın aklına sürekli
+     yeni fikirler geliyordu.
+    </p>
+    <p>
+     Karşılarına çıkan engelleri güç kullanarak değil,
+     akıllıca düşünerek aşmaya çalıştılar.
+     Keloğlan bir plan hazırladı ve arkadaşlarıyla birlikte
+     köyü kurtarmayı başardı.
+    </p>
+    <p>
+     Momotaro ona teşekkür etti. Keloğlan ise gülerek
+     "Akıl yaşta değil baştadır!" dedi.
+     Böylece iki farklı kültürün kahramanları güzel bir
+     dostluk kurmuş oldu.
+    </p>
+   </div>
+   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
+  </article>
+
+  <article class="story">
+   <div class="story-top"><span class="number">HİKÂYE 06</span><span class="emoji">🎨</span></div>
+   <h3>Renklerin Gizli Dili</h3>
+   <div class="short">
+    <p>Bir ressamın atölyesinde renklerin ülkeden ülkeye farklı anlamlar taşıdığını öğrendik...</p>
+   </div>
+   <div class="full">
+    <p>
+     Bir gün renklerle dolu bir sanat atölyesine girdik.
+     Ressam bize bir soru sordu: "Sizce beyaz renk her ülkede
+     aynı anlama mı gelir?" Önce bunun çok kolay bir soru
+     olduğunu düşündük. Fakat cevap sandığımız kadar basit değildi.
+    </p>
+    <p>
+     Ressam, bazı Batı ülkelerinde beyazın düğünlerde saflık
+     ve temizliği temsil ettiğini anlattı. Bazı Doğu Asya
+     kültürlerinde ise beyazın yas ve cenaze törenleriyle
+     ilişkilendirilebildiğini söyledi.
+    </p>
+    <p>
+     Daha sonra kırmızı rengin farklı kültürlerde mutluluk,
+     kutlama, güç veya tehlike gibi anlamlar taşıyabildiğini
+     öğrendik. Sarı renk bazı yerlerde neşe ve güneşi
+     çağrıştırırken başka yerlerde farklı anlamlar taşıyabiliyordu.
+    </p>
+    <p>
+     O gün renklerin yalnızca gözümüzle gördüğümüz şeyler
+     olmadığını anladık. Kültürler, gelenekler ve yaşanmışlıklar
+     renklerin anlamlarını değiştirebiliyordu.
+     Demek ki dünyayı tanımak için bazen renklere bile
+     farklı gözlerle bakmak gerekiyordu.
+    </p>
+   </div>
+   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
+  </article>
+
  </div>
-</div>
 
-<div id="status">
- <div>
-  <h1>NEON CITY</h1>
-  <p id="message">Şehir hazırlanıyor...</p>
+ <div class="quote">
+  <p>"Hayal gücü, bizi hiç gitmediğimiz yerlere götüren en güzel yolculuktur."</p>
+  <small>— Hayal Atlası Projesi</small>
  </div>
-</div>
+</section>
 
-<script type="module">
-import * as THREE from "./three.module.js";
+<section class="info" id="bilgi">
+ <div class="section-title">
+  <small>KÜÇÜK BİR KEŞİF</small>
+  <h2>Projemizden Öğrendiklerimiz</h2>
+  <p>Altı hikâyenin bize anlattığı ortak fikirler</p>
+ </div>
+ <div class="info-grid">
+  <div class="info-card">
+   <strong>🌎 Kültür</strong>
+   <p>Her ülkenin kendine özgü gelenekleri, yemekleri ve yaşam biçimleri vardır.</p>
+  </div>
+  <div class="info-card">
+   <strong>📚 Tarih</strong>
+   <p>Geçmişi öğrenmek, bugünkü yaşamımızı daha iyi anlamamızı sağlar.</p>
+  </div>
+  <div class="info-card">
+   <strong>💡 Hayal Gücü</strong>
+   <p>Hayal kurmak yeni fikirler üretmemize ve farklı dünyalar keşfetmemize yardımcı olur.</p>
+  </div>
+ </div>
+</section>
 
-try {
+<section id="quiz">
+ <div class="section-title">
+  <small>KENDİNİ DENE</small>
+  <h2>Mini Bilgi Yarışması</h2>
+  <p>Hikâyeleri ne kadar dikkatli okudun?</p>
+ </div>
+ <div class="quiz">
+  <h3 id="question">1. Soru</h3>
+  <p id="questionText">Nasreddin Hoca hangi ülkeye gitmişti?</p>
+  <div id="answers"></div>
+  <div id="result"></div>
+  <button class="main-btn" id="next" onclick="nextQuestion()" style="display:none;text-align:center">
+   Sonraki Soru →
+  </button>
+ </div>
+</section>
 
-/* ---------------- SCENE ---------------- */
+<footer>
+ <p>✦ HAYAL ATLASI | TÜRKÇE DERSİ PROJESİ ✦</p>
+ <p>Hazırlayanlar: <strong>Talha & Yunus Emre</strong></p>
+ <p>Hayal ederek öğrendik, yazarak keşfettik.</p>
+ <p>© 2026 • Dijital Anlatım Projesi</p>
+</footer>
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x15152b);
-scene.fog=new THREE.Fog(0x19172e,110,650);
+<button class="back" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı çık">↑</button>
 
-const camera=new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,0.1,1000
-);
+<script>
+function toggleStory(button){
+ const card=button.closest(".story");
+ card.classList.toggle("open");
+ button.textContent=card.classList.contains("open")
+  ?"Hikâyeyi Kapat ↑"
+  :"Hikâyeyi Oku →";
+}
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=false;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-document.body.appendChild(renderer.domElement);
-
-/* ---------------- LIGHTS ---------------- */
-
-scene.add(new THREE.HemisphereLight(0xaaa9e8,0x292039,2.2));
-
-const moon=new THREE.DirectionalLight(0xb5bfff,2);
-moon.position.set(-80,120,50);
-moon.castShadow=true;
-moon.shadow.mapSize.set(2048,2048);
-moon.shadow.camera.left=-120;
-moon.shadow.camera.right=120;
-moon.shadow.camera.top=120;
-moon.shadow.camera.bottom=-120;
-scene.add(moon);
-
-/* ---------------- MATERIALS ---------------- */
-
-const groundMat=new THREE.MeshStandardMaterial({
- color:0x202631,roughness:1
-});
-const roadMat=new THREE.MeshStandardMaterial({
- color:0x202333,roughness:0.38,metalness:0.22
-});
-const sidewalkMat=new THREE.MeshStandardMaterial({
- color:0x555d69,roughness:0.9
-});
-const roadLineMat=new THREE.MeshBasicMaterial({color:0xc5c5bb});
-const poleMat=new THREE.MeshStandardMaterial({
- color:0x353c4c,metalness:0.5,roughness:0.6
-});
-const bulbMat=new THREE.MeshBasicMaterial({color:0xffdca0});
-
-const buildingColors=[
- 0x343c50,0x30384b,0x3d354a,
- 0x27394b,0x41404c,0x293346
+const questions=[
+ {
+  q:"Nasreddin Hoca hangi ülkeye gitmişti?",
+  a:["Japonya","Mısır","Almanya"],
+  correct:1,
+  explain:"Doğru! Nasreddin Hoca Mısır'daki piramitleri ziyaret etmişti."
+ },
+ {
+  q:"Keloğlan Japonya'da hangi kahramanla tanıştı?",
+  a:["Momotaro","Pinokyo","Kırmızı Başlıklı Kız"],
+  correct:0,
+  explain:"Harika! Keloğlan, Japon masal kahramanı Momotaro ile tanışmıştı."
+ },
+ {
+  q:"Renklerin anlamları kültürden kültüre değişebilir mi?",
+  a:["Hayır, asla değişmez","Evet, değişebilir","Sadece mavi değişir"],
+  correct:1,
+  explain:"Tebrikler! Renklerin anlamları farklı kültürlerde değişebilir."
+ }
 ];
 
-const windowMaterials=[
- new THREE.MeshBasicMaterial({color:0xffdca0}),
- new THREE.MeshBasicMaterial({color:0x9bbcff}),
- new THREE.MeshBasicMaterial({color:0x7de0df})
-];
+let current=0;
+let locked=false;
 
-const sharedMaterials=new Set([
- groundMat,roadMat,sidewalkMat,roadLineMat,
- poleMat,bulbMat,...windowMaterials
-]);
-
-/* ---------------- FIXED CITY ---------------- */
-
-const CHUNK_SIZE=100;
-const CITY_MIN=-200;
-const CITY_MAX=300;
-const CITY_SIZE=500;
-const chunks=new Map();
-
-function chunkKey(x,z){
- return x+","+z;
+function loadQuestion(){
+ locked=false;
+ const q=questions[current];
+ document.getElementById("question").textContent=(current+1)+". Soru";
+ document.getElementById("questionText").textContent=q.q;
+ document.getElementById("result").textContent="";
+ document.getElementById("next").style.display="none";
+ const answers=document.getElementById("answers");
+ answers.innerHTML="";
+ q.a.forEach((answer,index)=>{
+  const btn=document.createElement("button");
+  btn.textContent=answer;
+  btn.onclick=()=>checkAnswer(index,btn);
+  answers.appendChild(btn);
+ });
 }
 
-function seededRandom(x,z){
- let seed=(
-  Math.imul(x+10000,374761393)+
-  Math.imul(z+10000,668265263)
- )>>>0;
-
- return function(){
-  seed=(seed+0x6D2B79F5)>>>0;
-  let t=seed;
-  t=Math.imul(t^(t>>>15),t|1);
-  t^=t+Math.imul(t^(t>>>7),t|61);
-  return ((t^(t>>>14))>>>0)/4294967296;
- };
+function checkAnswer(index,button){
+ if(locked)return;
+ locked=true;
+ const q=questions[current];
+ const result=document.getElementById("result");
+ if(index===q.correct){
+  result.textContent="✓ "+q.explain;
+ }else{
+  result.textContent="✗ Doğru cevap: "+q.a[q.correct];
+ }
+ document.querySelectorAll("#answers button").forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.correct)b.style.background="#166534";
+ });
+ document.getElementById("next").style.display="block";
+ document.getElementById("next").textContent=
+  current===questions.length-1?"Yarışmayı Bitir ✓":"Sonraki Soru →";
 }
 
-function makeBox(w,h,d,material,x,y,z,parent){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),material
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- parent.add(mesh);
- return mesh;
-}
-
-function makeRoad(parent,x,z,w,h){
- const road=new THREE.Mesh(
-  new THREE.PlaneGeometry(w,h),roadMat
- );
- road.rotation.x=-Math.PI/2;
- road.position.set(x,0,z);
- road.receiveShadow=true;
- parent.add(road);
-}
-
-/* ---------------- CITY CREATION ---------------- */
-
-function createChunk(cx,cz){
-
- const key=chunkKey(cx,cz);
- if(chunks.has(key))return;
-
- const group=new THREE.Group();
- group.name="CityChunk_"+key;
- scene.add(group);
-
- const colliders={
-  buildings:[],
-  poles:[]
- };
-
- const random=seededRandom(cx,cz);
-
- const startX=cx*CHUNK_SIZE;
- const startZ=cz*CHUNK_SIZE;
- const endX=startX+CHUNK_SIZE;
- const endZ=startZ+CHUNK_SIZE;
-
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE),
-  groundMat
- );
- ground.rotation.x=-Math.PI/2;
- ground.position.set(startX+50,-0.2,startZ+50);
- ground.receiveShadow=true;
- group.add(ground);
-
- makeRoad(group,startX,startZ+50,22,100);
- makeRoad(group,startX+50,startZ,100,22);
-
- for(let z=Math.ceil(startZ/12)*12;z<endZ;z+=12){
-  if(Math.abs(z%100)<17)continue;
-  makeBox(0.16,0.025,5,roadLineMat,startX,0.025,z,group);
- }
-
- for(let x=Math.ceil(startX/12)*12;x<endX;x+=12){
-  if(Math.abs(x%100)<17)continue;
-  makeBox(5,0.025,0.16,roadLineMat,x,0.025,startZ,group);
- }
-
- for(const side of [-1,1]){
-  const sidewalkX=startX+side*12.5;
-  makeBox(2.5,0.14,78,sidewalkMat,sidewalkX,0.01,startZ+50,group);
-
-  const sidewalkZ=startZ+side*12.5;
-  makeBox(78,0.14,2.5,sidewalkMat,startX+50,0.01,sidewalkZ,group);
- }
-
- const positions=[
-  [25,25],[75,25],[25,75],[75,75]
- ];
-
- for(const [ox,oz] of positions){
-
-  const bx=startX+ox+(random()-0.5)*2;
-  const bz=startZ+oz+(random()-0.5)*2;
-
-  const w=13+random()*4;
-  const d=13+random()*4;
-  const h=15+random()*45;
-
-  const material=new THREE.MeshStandardMaterial({
-   color:buildingColors[Math.floor(random()*buildingColors.length)],
-   roughness:0.8,metalness:0.15
-  });
-
-  const building=new THREE.Group();
-  building.position.set(bx,0,bz);
-  group.add(building);
-
-  const body=new THREE.Mesh(
-   new THREE.BoxGeometry(w,h,d),material
-  );
-  body.position.y=h/2;
-  body.castShadow=true;
-  body.receiveShadow=true;
-  building.add(body);
-
-  const roofMat=new THREE.MeshStandardMaterial({color:0x222a38});
-
-  makeBox(w*0.5,0.6,d*0.5,roofMat,0,h+0.3,0,building);
-
-  const winMat=windowMaterials[Math.floor(random()*windowMaterials.length)];
-
-  for(let y=3;y<h-2;y+=4){
-   for(let x=-w/2+2;x<w/2-1;x+=3){
-
-    const front=new THREE.Mesh(
-     new THREE.BoxGeometry(1.1,1.3,0.08),winMat
-    );
-    front.position.set(x,y,-d/2-0.05);
-    building.add(front);
-
-    const back=new THREE.Mesh(
-     new THREE.BoxGeometry(1.1,1.3,0.08),winMat
-    );
-    back.position.set(x,y,d/2+0.05);
-    building.add(back);
-   }
-  }
-
-  colliders.buildings.push({
-   minX:bx-w/2-0.8,
-   maxX:bx+w/2+0.8,
-   minZ:bz-d/2-0.8,
-   maxZ:bz+d/2+0.8
-  });
- }
-
- function createStreetLight(x,z,armDirection){
-
-  const lightGroup=new THREE.Group();
-  lightGroup.position.set(x,0,z);
-  group.add(lightGroup);
-
-  const pole=new THREE.Mesh(
-   new THREE.CylinderGeometry(0.1,0.14,6,8),
-   poleMat
-  );
-  pole.position.y=3;
-  pole.castShadow=true;
-  lightGroup.add(pole);
-
-  const arm=new THREE.Mesh(
-   new THREE.BoxGeometry(1.5,0.12,0.12),
-   poleMat
-  );
-  arm.position.set(armDirection*0.6,5.8,0);
-  lightGroup.add(arm);
-
-  const bulb=new THREE.Mesh(
-   new THREE.SphereGeometry(0.22,10,10),
-   bulbMat
-  );
-  bulb.position.set(armDirection*1.1,5.7,0);
-  lightGroup.add(bulb);
-
-  colliders.poles.push({x,z,radius:0.65});
- }
-
- for(let z=Math.ceil(startZ/35)*35;z<endZ;z+=35){
-  if(Math.abs(z%100)<19)continue;
-  createStreetLight(startX-13.5,z,1);
-  createStreetLight(startX+13.5,z,-1);
- }
-
- for(let x=Math.ceil(startX/35)*35;x<endX;x+=35){
-  if(Math.abs(x%100)<19)continue;
-  createStreetLight(x,startZ-13.5,1);
-  createStreetLight(x,startZ+13.5,-1);
- }
-
- chunks.set(key,{group,cx,cz,colliders});
-}
-
-/* ---------------- CAR MODEL ---------------- */
-
-const car=new THREE.Group();
-scene.add(car);
-
-const paint=new THREE.MeshStandardMaterial({
- color:0x146c8c,metalness:0.75,roughness:0.24
-});
-const glass=new THREE.MeshStandardMaterial({
- color:0x101c2d,metalness:0.6,roughness:0.16
-});
-
-const body=new THREE.Mesh(
- new THREE.BoxGeometry(2.2,0.65,5.7),paint
-);
-body.position.y=0.8;
-body.castShadow=true;
-car.add(body);
-
-const cabin=new THREE.Mesh(
- new THREE.BoxGeometry(1.72,0.8,2.25),glass
-);
-cabin.position.set(0,1.43,0.05);
-car.add(cabin);
-
-const hood=new THREE.Mesh(
- new THREE.BoxGeometry(1.95,0.12,1.25),paint
-);
-hood.position.set(0,1.12,-1.5);
-car.add(hood);
-
-const wheels=[];
-const frontWheelHolders=[];
-
-for(const x of [-1.14,1.14]){
- for(const z of [-1.5,1.5]){
-  const holder=new THREE.Group();
-  holder.position.set(x,0.46,z);
-  car.add(holder);
-
-  const tire=new THREE.Mesh(
-   new THREE.CylinderGeometry(0.44,0.44,0.32,24),
-   new THREE.MeshStandardMaterial({color:0x090a0d,roughness:0.95})
-  );
-  tire.rotation.z=Math.PI/2;
-  tire.castShadow=true;
-  holder.add(tire);
-  wheels.push(tire);
-
-  if(z<0)frontWheelHolders.push(holder);
- }
-}
-
-const headMat=new THREE.MeshStandardMaterial({
- color:0xeaf4ff,emissive:0xc9ddff,
- emissiveIntensity:2.5,roughness:0.2
-});
-
-const rearMat=new THREE.MeshStandardMaterial({
- color:0xff1010,emissive:0xff0000,
- emissiveIntensity:2,roughness:0.25
-});
-
-for(const x of [-0.78,0.78]){
- const head=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.22,0.14),headMat);
- head.position.set(x,0.9,-2.91);
- car.add(head);
-
- const rear=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.22,0.14),rearMat);
- rear.position.set(x,0.9,2.91);
- car.add(rear);
-}
-
-const leftLamp=new THREE.SpotLight(0xc9ddff,45,75,0.48,0.5,1);
-leftLamp.position.set(-0.7,0.9,-2);
-leftLamp.target.position.set(-0.7,0,-35);
-car.add(leftLamp,leftLamp.target);
-
-const rightLamp=new THREE.SpotLight(0xc9ddff,45,75,0.48,0.5,1);
-rightLamp.position.set(0.7,0.9,-2);
-rightLamp.target.position.set(0.7,0,-35);
-car.add(rightLamp,rightLamp.target);
-
-/* ---------------- TRAFFIC SYSTEM ---------------- */
-
-const trafficCars=[];
-const trafficBodyGeometry=new THREE.BoxGeometry(2.05,0.72,4.45);
-const trafficCabinGeometry=new THREE.BoxGeometry(1.62,0.72,2.05);
-const trafficWheelGeometry=new THREE.CylinderGeometry(0.36,0.36,0.24,12);
-const trafficHeadGeometry=new THREE.BoxGeometry(0.42,0.16,0.08);
-
-const trafficBodyMaterials=[
- new THREE.MeshStandardMaterial({color:0xc4cbd4,metalness:0.55,roughness:0.35}),
- new THREE.MeshStandardMaterial({color:0xb52e42,metalness:0.5,roughness:0.35}),
- new THREE.MeshStandardMaterial({color:0x252b38,metalness:0.65,roughness:0.3}),
- new THREE.MeshStandardMaterial({color:0xd6a83c,metalness:0.5,roughness:0.38}),
- new THREE.MeshStandardMaterial({color:0x368b79,metalness:0.5,roughness:0.35})
-];
-
-const trafficGlassMaterial=new THREE.MeshStandardMaterial({color:0x101c2d,metalness:0.45,roughness:0.2});
-const trafficWheelMaterial=new THREE.MeshStandardMaterial({color:0x080a0e,roughness:0.95});
-const trafficHeadMaterial=new THREE.MeshBasicMaterial({color:0xffedc5});
-const trafficTailMaterial=new THREE.MeshBasicMaterial({color:0xff2929});
-
-const trafficLevels=[0,40,65,90];
-let trafficLevel=0;
-
-/* ---------------- TRAFİK IŞIKLARI ---------------- */
-
-const trafficSignals=[];
-let signalClock=0;
-const SIGNAL_CYCLE=26;
-
-const signalHousingMaterial=new THREE.MeshStandardMaterial({
- color:0x171b24,roughness:0.7,metalness:0.25
-});
-const signalPoleMaterial=new THREE.MeshStandardMaterial({
- color:0x343b49,roughness:0.65,metalness:0.45
-});
-const signalRedMaterial=new THREE.MeshBasicMaterial({color:0xff2020});
-const signalYellowMaterial=new THREE.MeshBasicMaterial({color:0xffd020});
-const signalGreenMaterial=new THREE.MeshBasicMaterial({color:0x20ff60});
-const signalOffMaterial=new THREE.MeshBasicMaterial({color:0x252525});
-const signalBulbGeometry=new THREE.SphereGeometry(0.19,10,8);
-
-function getTrafficSignalState(axis){
- const t=signalClock%SIGNAL_CYCLE;
- if(axis==="x"){
-  if(t<10)return "green";
-  if(t<12)return "yellow";
-  return "red";
- }
- if(t>=13 && t<23)return "green";
- if(t>=23 && t<25)return "yellow";
- return "red";
-}
-
-function createTrafficSignal(x,z,axis){
- const group=new THREE.Group();
- group.position.set(x,0,z);
-
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.11,0.15,5.2,8),
-  signalPoleMaterial
- );
- pole.position.y=2.6;
- group.add(pole);
-
- const housing=new THREE.Mesh(
-  new THREE.BoxGeometry(0.72,1.95,0.48),
-  signalHousingMaterial
- );
- housing.position.set(0,5.35,0);
- group.add(housing);
-
- const bulbs=[];
- const materials=[signalRedMaterial,signalYellowMaterial,signalGreenMaterial];
-
- for(let i=0;i<3;i++){
-  const bulb=new THREE.Mesh(signalBulbGeometry,signalOffMaterial);
-  bulb.position.set(0,5.93-i*0.58,0.27);
-  group.add(bulb);
-  bulbs.push(bulb);
- }
-
- scene.add(group);
- trafficSignals.push({group,axis,bulbs,materials});
-}
-
-function createAllTrafficSignals(){
- // Her yol kesişimine dört trafik ışığı yerleştir.
- for(let ix=-200;ix<=200;ix+=100){
-  for(let iz=-200;iz<=200;iz+=100){
-   createTrafficSignal(ix-13,iz-13,"x");
-   createTrafficSignal(ix+13,iz+13,"x");
-   createTrafficSignal(ix+13,iz-13,"z");
-   createTrafficSignal(ix-13,iz+13,"z");
-  }
- }
- updateTrafficSignals(0);
-}
-
-function updateTrafficSignals(dt){
- signalClock=(signalClock+dt)%SIGNAL_CYCLE;
-
- for(const signal of trafficSignals){
-  const state=getTrafficSignalState(signal.axis);
-  const activeIndex=state==="red"?0:state==="yellow"?1:2;
-
-  for(let i=0;i<3;i++){
-   signal.bulbs[i].material=i===activeIndex
-    ?signal.materials[i]
-    :signalOffMaterial;
-  }
- }
-}
-
-function makeTrafficCar(){
- const vehicle=new THREE.Group();
- const color=trafficBodyMaterials[Math.floor(Math.random()*trafficBodyMaterials.length)];
-
- const shell=new THREE.Mesh(trafficBodyGeometry,color);
- shell.position.y=0.72;
- vehicle.add(shell);
-
- const cabinMesh=new THREE.Mesh(trafficCabinGeometry,trafficGlassMaterial);
- cabinMesh.position.set(0,1.38,-0.05);
- vehicle.add(cabinMesh);
-
- for(const wx of [-1.04,1.04]){
-  for(const wz of [-1.35,1.35]){
-   const wheel=new THREE.Mesh(trafficWheelGeometry,trafficWheelMaterial);
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(wx,0.38,wz);
-   vehicle.add(wheel);
-  }
- }
-
- for(const hx of [-0.68,0.68]){
-  const frontLamp=new THREE.Mesh(trafficHeadGeometry,trafficHeadMaterial);
-  frontLamp.position.set(hx,0.86,-2.25);
-  vehicle.add(frontLamp);
-
-  const rearLamp=new THREE.Mesh(trafficHeadGeometry,trafficTailMaterial);
-  rearLamp.position.set(hx,0.86,2.25);
-  vehicle.add(rearLamp);
- }
-
- scene.add(vehicle);
- return vehicle;
-}
-
-function trafficHalfExtents(item){
- return item.axis==="x"
-  ?{x:2.35,z:1.18}
-  :{x:1.18,z:2.35};
-}
-
-/* EKSİK OLAN ÇARPIŞMA KONTROLÜ BURAYA EKLENDİ */
-function trafficCarsOverlap(item,x,z,other,otherX,otherZ){
- const a=trafficHalfExtents(item);
- const b=trafficHalfExtents(other);
- const safetyGap=0.35;
-
- return (
-  Math.abs(x-otherX)<a.x+b.x+safetyGap &&
-  Math.abs(z-otherZ)<a.z+b.z+safetyGap
- );
-}
-
-function spawnTrafficCar(){
- const vehicle=makeTrafficCar();
- let data=null;
- let placed=false;
-
- for(let attempt=0;attempt<100;attempt++){
-  const axis=Math.random()<0.5?"x":"z";
-  const roadIndex=Math.floor(Math.random()*5)-2;
-  const lane=(Math.random()<0.5?-1:1)*4.6;
-  const along=-185+Math.random()*470;
-  const baseSpeed=11+Math.random()*8;
-  const direction=lane>0?1:-1;
-
-  const x=axis==="x"?along:roadIndex*CHUNK_SIZE+lane;
-  const z=axis==="x"?roadIndex*CHUNK_SIZE+lane:along;
-
-  const candidate={axis,roadIndex,lane};
-
-  const overlaps=trafficCars.some(other=>
-   trafficCarsOverlap(
-    candidate,x,z,other,
-    other.vehicle.position.x,
-    other.vehicle.position.z
-   )
-  );
-
-  if(overlaps)continue;
-
-  data={
-   vehicle,
-   axis,
-   direction,
-   baseSpeed,
-   speed:baseSpeed,
-   roadIndex,
-   lane
-  };
-
-  vehicle.position.set(x,0,z);
-
-  if(axis==="x"){
-   vehicle.rotation.y=direction>0?-Math.PI/2:Math.PI/2;
-  }else{
-   vehicle.rotation.y=direction>0?Math.PI:0;
-  }
-
-  placed=true;
-  break;
- }
-
- if(!placed){
-  scene.remove(vehicle);
+function nextQuestion(){
+ current++;
+ if(current>=questions.length){
+  document.getElementById("question").textContent="Yarışma Tamamlandı! 🎉";
+  document.getElementById("questionText").textContent=
+   "Hayal Atlası'nı keşfettiğin için teşekkürler!";
+  document.getElementById("answers").innerHTML="";
+  document.getElementById("result").textContent=
+   "Bilgi yolculuğumuz burada sona erdi. Yeni hikâyelerde görüşmek üzere!";
+  document.getElementById("next").style.display="none";
   return;
  }
-
- trafficCars.push(data);
+ loadQuestion();
 }
-
-function removeTrafficCar(index){
- const item=trafficCars[index];
- scene.remove(item.vehicle);
- trafficCars.splice(index,1);
-}
-
-function setTrafficLevel(level){
- trafficLevel=THREE.MathUtils.clamp(level,0,3);
- const wanted=trafficLevels[trafficLevel];
-
- while(trafficCars.length>wanted)removeTrafficCar(trafficCars.length-1);
- while(trafficCars.length<wanted)spawnTrafficCar();
-
- document.querySelectorAll("[data-traffic]").forEach(button=>{
-  button.classList.toggle(
-   "active",
-   Number(button.dataset.traffic)===trafficLevel
-  );
- });
-}
-
-document.querySelectorAll("[data-traffic]").forEach(button=>{
- button.addEventListener("click",()=>{
-  setTrafficLevel(Number(button.dataset.traffic));
- });
-});
-
-/* ---------------- TRAFİK HAREKETİ VE IŞIK KONTROLÜ ---------------- */
-
-function updateTraffic(dt){
-
- for(let i=0;i<trafficCars.length;i++){
-  const item=trafficCars[i];
-  const pos=item.vehicle.position;
-  let targetSpeed=item.baseSpeed;
-
-  // Aynı şeritteki öndeki aracı takip et.
-  for(let j=0;j<trafficCars.length;j++){
-   if(i===j)continue;
-
-   const other=trafficCars[j];
-
-   if(
-    other.axis!==item.axis ||
-    other.roadIndex!==item.roadIndex ||
-    other.lane!==item.lane ||
-    other.direction!==item.direction
-   )continue;
-
-   const otherAlong=item.axis==="x"
-    ?other.vehicle.position.x
-    :other.vehicle.position.z;
-
-   const ownAlong=item.axis==="x"?pos.x:pos.z;
-
-   let gap=(otherAlong-ownAlong)*item.direction;
-   if(gap<0)gap+=CITY_SIZE;
-
-   if(gap>0 && gap<12){
-    const safeSpeed=Math.max(0,item.baseSpeed*(gap-5)/7);
-    targetSpeed=Math.min(targetSpeed,safeSpeed);
-   }
-  }
-
-  // Sıradaki kavşağın konumunu bul.
-  const currentAlong=item.axis==="x"?pos.x:pos.z;
-
-  const nextIntersection=item.direction>0
-   ?(Math.floor(currentAlong/CHUNK_SIZE)+1)*CHUNK_SIZE
-   :(Math.ceil(currentAlong/CHUNK_SIZE)-1)*CHUNK_SIZE;
-
-  const distanceToIntersection=
-   (nextIntersection-currentAlong)*item.direction;
-
-  const signalState=getTrafficSignalState(item.axis);
-
-  // Kırmızı ve sarı ışıkta kavşağa yaklaşırken yavaşla.
-  if(
-   signalState!=="green" &&
-   distanceToIntersection>0 &&
-   distanceToIntersection<20
-  ){
-   const approachSpeed=Math.max(0,(distanceToIntersection-7)*1.15);
-   targetSpeed=Math.min(targetSpeed,approachSpeed);
-  }
-
-  item.speed+=(targetSpeed-item.speed)*Math.min(1,dt*5);
-
-  let nextX=pos.x;
-  let nextZ=pos.z;
-
-  let travel=item.direction*item.speed*dt;
-
-  // Hız yüksek olsa bile dur çizgisini geçme.
-  if(
-   signalState!=="green" &&
-   distanceToIntersection>0 &&
-   distanceToIntersection<=7+Math.abs(travel)
-  ){
-   travel=item.direction*Math.max(0,distanceToIntersection-7);
-   item.speed=0;
-  }
-
-  if(item.axis==="x")nextX+=travel;
-  else nextZ+=travel;
-
-  // Şehir sınırında karşı kenara geç.
-  if(nextX>=CITY_MAX)nextX=CITY_MIN+2;
-  if(nextX<CITY_MIN)nextX=CITY_MAX-2;
-  if(nextZ>=CITY_MAX)nextZ=CITY_MIN+2;
-  if(nextZ<CITY_MIN)nextZ=CITY_MAX-2;
-
-  // Diğer araçlarla çarpışma kontrolü.
-  let blocked=false;
-
-  for(let j=0;j<trafficCars.length;j++){
-   if(i===j)continue;
-
-   const other=trafficCars[j];
-
-   if(trafficCarsOverlap(
-    item,nextX,nextZ,other,
-    other.vehicle.position.x,
-    other.vehicle.position.z
-   )){
-    blocked=true;
-    break;
-   }
-  }
-
-  if(blocked){
-   item.speed=0;
-  }else{
-   pos.x=nextX;
-   pos.z=nextZ;
-  }
- }
-}
-
-function trafficBlocksPosition(x,z){
- for(const item of trafficCars){
-  const dx=x-item.vehicle.position.x;
-  const dz=z-item.vehicle.position.z;
-
-  if(dx*dx+dz*dz<3.8*3.8)return true;
- }
- return false;
-}
-
-/* ---------------- DRIVING PHYSICS ---------------- */
-
-let heading=0;
-let vx=0;
-let vz=0;
-
-const maxForwardSpeed=73.1;
-const maxReverseSpeed=9;
-const acceleration=12.75;
-const brakePower=19;
-const rollingResistance=0.65;
-const lateralGrip=10;
-
-/* ---------------- INPUT ---------------- */
-
-const keys={};
-
-window.addEventListener("keydown",e=>{
- keys[e.key.toLowerCase()]=true;
- keys[e.key]=true;
-
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)){
-  e.preventDefault();
- }
-});
-
-window.addEventListener("keyup",e=>{
- keys[e.key.toLowerCase()]=false;
- keys[e.key]=false;
-});
-
-window.addEventListener("blur",()=>{
- for(const key in keys)keys[key]=false;
-});
-
-document.querySelectorAll("#mobile button").forEach(button=>{
- const key=button.dataset.key;
-
- button.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  keys[key]=true;
-  button.setPointerCapture(e.pointerId);
- });
-
- const release=e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  keys[key]=false;
- };
-
- button.addEventListener("pointerup",release);
- button.addEventListener("pointercancel",release);
-
- button.addEventListener("lostpointercapture",()=>{
-  keys[key]=false;
- });
-});
-
-const mobileControls=document.getElementById("mobile");
-const toggleControls=document.getElementById("toggleControls");
-
-toggleControls.addEventListener("click",()=>{
- mobileControls.classList.toggle("hidden");
-
- toggleControls.textContent=
-  mobileControls.classList.contains("hidden")
-  ?"TUŞLARI GÖSTER":"TUŞLARI GİZLE";
-
- for(const key in keys)keys[key]=false;
-});
-
-/* ---------------- COLLISION SYSTEM ---------------- */
-
-const CAR_RADIUS=0.85;
-
-function hitsBuilding(x,z,b){
- const closestX=Math.max(b.minX,Math.min(x,b.maxX));
- const closestZ=Math.max(b.minZ,Math.min(z,b.maxZ));
- const dx=x-closestX;
- const dz=z-closestZ;
-
- return dx*dx+dz*dz<CAR_RADIUS*CAR_RADIUS;
-}
-
-function hitsPole(x,z,p){
- const dx=x-p.x;
- const dz=z-p.z;
- const r=CAR_RADIUS+p.radius;
-
- return dx*dx+dz*dz<r*r;
-}
-
-function isBlocked(x,z){
-
- const cx=Math.floor(x/CHUNK_SIZE);
- const cz=Math.floor(z/CHUNK_SIZE);
-
- for(let dx=-1;dx<=1;dx++){
-  for(let dz=-1;dz<=1;dz++){
-
-   const chunk=chunks.get(`${cx+dx},${cz+dz}`);
-   if(!chunk)continue;
-
-   for(const b of chunk.colliders.buildings){
-    if(hitsBuilding(x,z,b))return true;
-   }
-
-   for(const p of chunk.colliders.poles){
-    if(hitsPole(x,z,p))return true;
-   }
-  }
- }
-
- return false;
-}
-
-function moveCar(dx,dz){
-
- const nextX=car.position.x+dx;
-
- if(!isBlocked(nextX,car.position.z) &&
-    !trafficBlocksPosition(nextX,car.position.z)){
-  car.position.x=nextX;
- }else{
-  vx=0;
- }
-
- const nextZ=car.position.z+dz;
-
- if(!isBlocked(car.position.x,nextZ) &&
-    !trafficBlocksPosition(car.position.x,nextZ)){
-  car.position.z=nextZ;
- }else{
-  vz=0;
- }
-}
-
-/* ---------------- FREE CAMERA ---------------- */
-
-let cameraYaw=0;
-let cameraPitch=0.15;
-let dragging=false;
-let lastPointerX=0;
-let lastPointerY=0;
-
-renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse" && e.button!==0)return;
-
- dragging=true;
- lastPointerX=e.clientX;
- lastPointerY=e.clientY;
-
- renderer.domElement.setPointerCapture(e.pointerId);
-});
-
-renderer.domElement.addEventListener("pointermove",e=>{
- if(!dragging)return;
-
- const dx=e.clientX-lastPointerX;
- const dy=e.clientY-lastPointerY;
-
- lastPointerX=e.clientX;
- lastPointerY=e.clientY;
-
- cameraYaw-=dx*0.006;
- cameraPitch-=dy*0.004;
- cameraPitch=THREE.MathUtils.clamp(cameraPitch,-0.25,0.75);
-});
-
-function stopCameraDrag(){dragging=false;}
-
-renderer.domElement.addEventListener("pointerup",stopCameraDrag);
-renderer.domElement.addEventListener("pointercancel",stopCameraDrag);
-renderer.domElement.addEventListener("lostpointercapture",stopCameraDrag);
-
-/* ---------------- CAMERA FOLLOW ---------------- */
-
-const desiredCamera=new THREE.Vector3();
-const cameraTarget=new THREE.Vector3();
-
-function updateCamera(dt){
-
- const viewAngle=heading+cameraYaw;
- const distance=12*Math.cos(cameraPitch);
- const height=5.5+Math.sin(cameraPitch)*10;
-
- desiredCamera.set(
-  car.position.x+Math.sin(viewAngle)*distance,
-  height,
-  car.position.z+Math.cos(viewAngle)*distance
- );
-
- cameraTarget.set(
-  car.position.x-Math.sin(viewAngle)*4,
-  1.2+Math.sin(cameraPitch)*2,
-  car.position.z-Math.cos(viewAngle)*4
- );
-
- camera.position.lerp(
-  desiredCamera,1-Math.exp(-4*dt)
- );
-
- camera.lookAt(cameraTarget);
-}
-
-/* ---------------- MAIN LOOP ---------------- */
-
-const speedDisplay=document.getElementById("speed");
-const gearDisplay=document.getElementById("gear");
-const driftDisplay=document.getElementById("drift");
-
-let previousTime=performance.now();
-
-function animate(now){
-
- requestAnimationFrame(animate);
-
- const dt=Math.min((now-previousTime)/1000,0.035);
- previousTime=now;
-
- const gas=keys["w"]||keys["ArrowUp"];
- const reverse=keys["s"]||keys["ArrowDown"];
- const left=keys["a"]||keys["ArrowLeft"];
- const right=keys["d"]||keys["ArrowRight"];
- const handbrake=keys[" "];
-
- updateTrafficSignals(dt);
- updateTraffic(dt);
-
- let fx=-Math.sin(heading);
- let fz=-Math.cos(heading);
- let rx=Math.cos(heading);
- let rz=-Math.sin(heading);
-
- let forwardSpeed=vx*fx+vz*fz;
- let sideSpeed=vx*rx+vz*rz;
-
- if(gas){
-  if(forwardSpeed<0){
-   forwardSpeed=Math.min(0,forwardSpeed+brakePower*dt);
-  }else{
-   forwardSpeed=Math.min(
-    maxForwardSpeed,forwardSpeed+acceleration*dt
-   );
-  }
- }
-
- if(reverse){
-  if(forwardSpeed>0){
-   forwardSpeed=Math.max(0,forwardSpeed-brakePower*dt);
-  }else{
-   forwardSpeed=Math.max(
-    -maxReverseSpeed,forwardSpeed-acceleration*0.6*dt
-   );
-  }
- }
-
- if(!gas&&!reverse){
-  forwardSpeed*=Math.exp(-rollingResistance*dt);
- }
-
- let steer=0;
- if(left)steer+=1;
- if(right)steer-=1;
-
- const driftActive=
-  handbrake &&
-  Math.abs(forwardSpeed)>8 &&
-  steer!==0;
-
- if(driftActive){
-  forwardSpeed*=Math.exp(-1.15*dt);
-  sideSpeed+=steer*Math.abs(forwardSpeed)*0.42*dt;
-  sideSpeed*=Math.exp(-1.15*dt);
-  sideSpeed=THREE.MathUtils.clamp(sideSpeed,-17,17);
- }else if(handbrake){
-  forwardSpeed*=Math.exp(-2.2*dt);
-  sideSpeed*=Math.exp(-2.5*dt);
- }else{
-  sideSpeed*=Math.exp(-lateralGrip*dt);
- }
-
- const speedRatio=Math.min(Math.abs(forwardSpeed)/12,1);
- const turnRate=(handbrake?1.05:0.85)*speedRatio;
-
- heading+=steer*turnRate*dt*Math.sign(forwardSpeed);
-
- fx=-Math.sin(heading);
- fz=-Math.cos(heading);
- rx=Math.cos(heading);
- rz=-Math.sin(heading);
-
- vx=fx*forwardSpeed+rx*sideSpeed;
- vz=fz*forwardSpeed+rz*sideSpeed;
-
- moveCar(vx*dt,vz*dt);
-
- car.rotation.y=heading;
-
- wheels.forEach(w=>{
-  w.rotation.x-=forwardSpeed*dt/0.44;
- });
-
- frontWheelHolders.forEach(holder=>{
-  holder.rotation.y=steer*0.22*speedRatio;
- });
-
- updateCamera(dt);
-
- const kmh=Math.round(Math.hypot(vx,vz)*3.6);
- speedDisplay.textContent=kmh;
-
- let gear="N";
-
- if(forwardSpeed>0.5){
-  gear=kmh<35?"1":kmh<65?"2":kmh<105?"3":"4";
- }
-
- if(forwardSpeed< -0.5)gear="R";
-
- gearDisplay.textContent="VİTES: "+gear;
- driftDisplay.style.display=driftActive?"block":"none";
-
- renderer.render(scene,camera);
-}
-
-/* ---------------- START ---------------- */
-
-car.position.set(0,0,0);
-setTrafficLevel(0);
-
-async function startGame(){
-
- const status=document.getElementById("status");
- const message=document.getElementById("message");
-
- const totalChunks=25;
- let created=0;
-
- for(let x=-2;x<=2;x++){
-  for(let z=-2;z<=2;z++){
-   createChunk(x,z);
-   created++;
-
-   message.textContent=
-    "Şehir hazırlanıyor... "+created+"/"+totalChunks;
-
-   await new Promise(resolve=>{
-    requestAnimationFrame(resolve);
-   });
-  }
- }
-
- createAllTrafficSignals();
-
- message.textContent="Şehir hazır!";
-
- await new Promise(resolve=>setTimeout(resolve,500));
-
- message.textContent="Şehir hazır!";
-
- await new Promise(resolve=>setTimeout(resolve,500));
-
- status.style.display="none";
-
- requestAnimationFrame(animate);
-}
-
-startGame();
-
-function resizeGame(){
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
-}
-
-window.addEventListener("resize",resizeGame);
-
-window.addEventListener("orientationchange",()=>{
- setTimeout(resizeGame,200);
-});
-
-document.getElementById("message").textContent=
- "Şehir hazırlanıyor...";
-
-}catch(error){
- console.error(error);
- document.getElementById("message").textContent="Hata: "+error.message;
-}
+loadQuestion();
 </script>
 </body>
 </html>
-
